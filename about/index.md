@@ -60,9 +60,7 @@ ref: about
 
     <p><strong>qh · china</strong> (quantitative humanities china lab) is a series of open-ended experiments with Chinese literature. We use digital tools and statistical methods to probe literary phenomena, play with texts, and find new ways of thinking about stories and how they shape us.</p>
 
-    <p>Contact: <a href="https://scholars.ln.edu.hk/en/persons/maciej-kurzynski/">Lingnan Scholars</a></p>
-
-    <p>CV: <a href="{{ site.baseurl }}/assets/cv/Kurzynski_CV.pdf">PDF</a></p>
+    <p><a href="https://scholars.ln.edu.hk/en/persons/maciej-kurzynski/">Lingnan Scholars</a> · <a href="{{ site.baseurl }}/assets/cv/Kurzynski_CV.pdf">CV (PDF)</a></p>
   </div>
 </div>
 

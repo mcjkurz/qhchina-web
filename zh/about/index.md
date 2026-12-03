@@ -60,9 +60,7 @@ permalink: /zh/about/
 
     <p><strong>qh · china</strong>（量化人文實驗室）是一系列關於中文文學的開放式實驗。在這裡，我們借助數字工具與統計方法探查文學現象，與文本遊戲，並以新的方式思考故事如何與我們互動。</p>
 
-    <p>聯絡：<a href="https://scholars.ln.edu.hk/en/persons/maciej-kurzynski/">Lingnan Scholars</a></p>
-
-    <p>履歷：<a href="{{ site.baseurl }}/assets/cv/Kurzynski_CV.pdf">PDF</a></p>
+    <p><a href="https://scholars.ln.edu.hk/en/persons/maciej-kurzynski/">Lingnan Scholars</a> · <a href="{{ site.baseurl }}/assets/cv/Kurzynski_CV.pdf">履歷（PDF）</a></p>
   </div>
 </div>
 
