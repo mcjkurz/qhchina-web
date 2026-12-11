@@ -37,7 +37,7 @@ This project pursues disciplinary misalignments as sites where the limits of ide
 
 - **Experimentation**: using computational models to test, estrange, and rework humanistic concepts rather than simply confirm them
 - **Text Matters**: treating literature not as a transparent medium or a mirror of History, but as an active material that organizes attention, affect, and historical imagination
-- **Cognitive Geometry**: reimagining textual phenomena as relations of proximity, distance, alignment, scale, and distribution
+- **Geometry**: reimagining textual phenomena as relations of proximity, distance, alignment, scale, and distribution
 - **Scale**: moving between corpora, novels, passages, verses, and words
 - **Techno-Cognition**: studying literary experience as a layered interaction among textual surface, embodied cognition, and historically situated readers
 - **Narrative Technologies**: asking how recursive literary forms coordinate prediction, surprise, empathy, violence, sublimity, and other modes of experience
