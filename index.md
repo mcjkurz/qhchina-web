@@ -31,7 +31,7 @@ ref: home
   <p class="lead">Rethinking Chinese humanities through computation, cognition, and form</p>
 </div>
 
-How to write "China" (中國) beyond its "obsessions" (情迷)? How to think the present moment beyond "modernity"? Events that have defined national histories and academic fields, however significant from one perspective, may appear from another like storms in a teacup.
+How to write China (中國) beyond its "obsession" (情迷)? How to think the present beyond "modernity"? Events that have defined national histories and academic fields, however significant from one perspective, may appear from another like storms in a teacup.
 
 This project pursues disciplinary misalignments as sites where the limits of identity-based scholarship come into view. We ask what becomes possible when the chronologies that have traditionally organized literary scholarship, and the cultural intimacies they quietly presume, are displaced so that literature might be read otherwise. We understand quantitative humanities as a theoretical intervention organized around several recurring concepts:
 
