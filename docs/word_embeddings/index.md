@@ -138,7 +138,7 @@ functions:
   - name: "DynamicWord2Vec.similarity()"
     anchor: "dynamicword2vec-similarity"
     url: "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity"
-    summary: "Calculate similarity within one explicitly selected time slice."
+    summary: "Calculate cosine similarity between two words within one time slice."
   - name: "DynamicWord2Vec.train()"
     anchor: "dynamicword2vec-train"
     url: "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-train"
@@ -158,7 +158,7 @@ functions:
   - name: "GloVe.similarity()"
     anchor: "glove-similarity"
     url: "/docs/word_embeddings/glove/#glove-similarity"
-    summary: "No description available."
+    summary: "Calculate cosine similarity between two words."
   - name: "GloVe.train()"
     anchor: "glove-train"
     url: "/docs/word_embeddings/glove/#glove-train"
@@ -317,12 +317,12 @@ Select a symbol to view full documentation:
 - [`DynamicWord2Vec.load_vectors()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-load_vectors) - load_vectors() is not supported for DynamicWord2Vec.
 - [`DynamicWord2Vec.most_similar()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-most_similar) - Find the topn most similar words to the given word at a specific time period.
 - [`DynamicWord2Vec.save()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-save) - Save the DynamicWord2Vec model to a file.
-- [`DynamicWord2Vec.similarity()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity) - Calculate similarity within one explicitly selected time slice.
+- [`DynamicWord2Vec.similarity()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity) - Calculate cosine similarity between two words within one time slice.
 - [`DynamicWord2Vec.train()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-train) - Train the DynamicWord2Vec model.
 - [`GloVe`](/docs/word_embeddings/glove/) - Global Vectors (GloVe) model with sparse co-occurrence training.
 - [`GloVe.load()`](/docs/word_embeddings/glove/#glove-load) - Load a previously saved GloVe model from pickle.
 - [`GloVe.save()`](/docs/word_embeddings/glove/#glove-save) - Persist full GloVe state including optimizer accumulators.
-- [`GloVe.similarity()`](/docs/word_embeddings/glove/#glove-similarity) - No description available.
+- [`GloVe.similarity()`](/docs/word_embeddings/glove/#glove-similarity) - Calculate cosine similarity between two words.
 - [`GloVe.train()`](/docs/word_embeddings/glove/#glove-train) - Train GloVe on a restartable sentence iterable.
 - [`project_2d()`](/docs/word_embeddings/project-2d/) - Projects high-dimensional vectors into 2D using PCA, t-SNE, or UMAP and visualizes them.
 - [`get_bias_direction()`](/docs/word_embeddings/get-bias-direction/) - Compute the direction vector for measuring bias.

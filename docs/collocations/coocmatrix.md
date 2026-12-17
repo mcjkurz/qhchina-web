@@ -67,8 +67,34 @@ Get a co-occurrence count with a default value for missing pairs.
 **Returns:**
 Co-occurrence count, or default if not found.
 
+**Example:**
 
-<h3 id="coocmatrix-sum"><code>CoocMatrix.sum()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L245" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+The class example above uses a placeholder corpus, so this one is
+self-contained: four short invented sentences, with the vocabulary limited
+to five words (note that the vocabulary is stored in sorted order):
+
+```python
+from qhchina.analytics import cooc_matrix
+docs = [
+    ["画师", "在", "古寺", "喝", "茶"],
+    ["渡船", "沿", "河", "运", "茶"],
+    ["画师", "坐", "渡船", "过", "河"],
+    ["古寺", "钟声", "传", "过", "河"],
+]
+matrix = cooc_matrix(docs, horizon=2, vocab=["画师", "古寺", "茶", "河", "渡船"])
+matrix.vocab
+# → ['古寺', '河', '渡船', '画师', '茶']
+
+matrix.get("河", "渡船")
+# → 2
+matrix.get("画师", "钟声")              # 钟声 is not in the vocabulary
+# → 0
+matrix.get("画师", "青崖", default=None) is None
+# → True
+```
+
+
+<h3 id="coocmatrix-sum"><code>CoocMatrix.sum()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L315" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">sum</span>(<span class="sig-param">axis</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -83,8 +109,32 @@ Sum co-occurrence counts along an axis.
 **Returns:**
 int for total sum, or 1-D numpy array of shape `(V,)`.
 
+**Example:**
 
-<h3 id="coocmatrix-to_dataframe"><code>CoocMatrix.to_dataframe()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L200" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+The class example above uses a placeholder corpus, so this one is
+self-contained: four short invented sentences, with the vocabulary limited
+to five words (note that the vocabulary is stored in sorted order):
+
+```python
+from qhchina.analytics import cooc_matrix
+docs = [
+    ["画师", "在", "古寺", "喝", "茶"],
+    ["渡船", "沿", "河", "运", "茶"],
+    ["画师", "坐", "渡船", "过", "河"],
+    ["古寺", "钟声", "传", "过", "河"],
+]
+matrix = cooc_matrix(docs, horizon=2, vocab=["画师", "古寺", "茶", "河", "渡船"])
+matrix.vocab
+# → ['古寺', '河', '渡船', '画师', '茶']
+
+matrix.sum()
+# → 12
+dict(zip(matrix.vocab, matrix.sum(axis=1).tolist()))
+# → {'古寺': 2, '河': 3, '渡船': 3, '画师': 2, '茶': 2}
+```
+
+
+<h3 id="coocmatrix-to_dataframe"><code>CoocMatrix.to_dataframe()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L246" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">to_dataframe</span>()</code></pre>
 
@@ -95,8 +145,35 @@ Warning: This may use significant memory for large vocabularies.
 **Returns:**
 DataFrame with vocabulary words as both index and columns.
 
+**Example:**
 
-<h3 id="coocmatrix-to_dense"><code>CoocMatrix.to_dense()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L189" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+The class example above uses a placeholder corpus, so this one is
+self-contained: four short invented sentences, with the vocabulary limited
+to five words (note that the vocabulary is stored in sorted order):
+
+```python
+from qhchina.analytics import cooc_matrix
+docs = [
+    ["画师", "在", "古寺", "喝", "茶"],
+    ["渡船", "沿", "河", "运", "茶"],
+    ["画师", "坐", "渡船", "过", "河"],
+    ["古寺", "钟声", "传", "过", "河"],
+]
+matrix = cooc_matrix(docs, horizon=2, vocab=["画师", "古寺", "茶", "河", "渡船"])
+matrix.vocab
+# → ['古寺', '河', '渡船', '画师', '茶']
+
+matrix.to_dataframe()
+# →     古寺  河  渡船  画师  茶
+#   古寺   0  0   0   1  1
+#   河    0  0   2   0  1
+#   渡船   0  2   0   1  0
+#   画师   1  0   1   0  0
+#   茶    1  1   0   0  0
+```
+
+
+<h3 id="coocmatrix-to_dense"><code>CoocMatrix.to_dense()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L212" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">to_dense</span>()</code></pre>
 
@@ -107,8 +184,34 @@ Warning: This may use significant memory for large vocabularies.
 **Returns:**
 2D numpy array of shape (vocab_size, vocab_size).
 
+**Example:**
 
-<h3 id="coocmatrix-to_ppmi"><code>CoocMatrix.to_ppmi()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L265" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+The class example above uses a placeholder corpus, so this one is
+self-contained: four short invented sentences, with the vocabulary limited
+to five words (note that the vocabulary is stored in sorted order):
+
+```python
+from qhchina.analytics import cooc_matrix
+docs = [
+    ["画师", "在", "古寺", "喝", "茶"],
+    ["渡船", "沿", "河", "运", "茶"],
+    ["画师", "坐", "渡船", "过", "河"],
+    ["古寺", "钟声", "传", "过", "河"],
+]
+matrix = cooc_matrix(docs, horizon=2, vocab=["画师", "古寺", "茶", "河", "渡船"])
+matrix.vocab
+# → ['古寺', '河', '渡船', '画师', '茶']
+
+matrix.to_dense()
+# → array([[0, 0, 0, 1, 1],
+#          [0, 0, 2, 0, 1],
+#          [0, 2, 0, 1, 0],
+#          [1, 0, 1, 0, 0],
+#          [1, 1, 0, 0, 0]])
+```
+
+
+<h3 id="coocmatrix-to_ppmi"><code>CoocMatrix.to_ppmi()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L356" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">to_ppmi</span>(<span class="sig-param">alpha</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">0.75</span>)</code></pre>
 
@@ -128,3 +231,44 @@ frequent contexts (Levy et al., 2015).
 
 **Returns:**
 New CoocMatrix with PPMI float64 values (sparse).
+
+**Example:**
+
+The class example above uses a placeholder corpus, so this one is
+self-contained: four short invented sentences, with the vocabulary limited
+to five words (note that the vocabulary is stored in sorted order):
+
+```python
+from qhchina.analytics import cooc_matrix
+docs = [
+    ["画师", "在", "古寺", "喝", "茶"],
+    ["渡船", "沿", "河", "运", "茶"],
+    ["画师", "坐", "渡船", "过", "河"],
+    ["古寺", "钟声", "传", "过", "河"],
+]
+matrix = cooc_matrix(docs, horizon=2, vocab=["画师", "古寺", "茶", "河", "渡船"])
+matrix.vocab
+# → ['古寺', '河', '渡船', '画师', '茶']
+
+ppmi = matrix.to_ppmi()
+ppmi
+# → CoocMatrix(vocab_size=5, nnz=10, density=40.00%)
+ppmi.to_dataframe().round(2)
+# →       古寺     河    渡船    画师     茶
+#   古寺  0.00  0.00  0.00  1.51  1.51
+#   河   0.00  0.00  1.49  0.00  0.93
+#   渡船  0.00  1.49  0.00  0.93  0.00
+#   画师  1.51  0.00  1.07  0.00  0.00
+#   茶   1.51  1.07  0.00  0.00  0.00
+```
+
+Rarer pairs score higher than their raw counts suggest: 古寺-茶 co-occurs once
+but outranks 河-渡船, which co-occurs twice. With `alpha=1.0` (no context
+smoothing) the matrix is symmetric again:
+
+```python
+round(ppmi["古寺", "茶"], 2), round(ppmi["河", "渡船"], 2)
+# → (1.51, 1.49)
+round(matrix.to_ppmi(alpha=1.0)["渡船", "画师"], 2)
+# → 1.0
+```

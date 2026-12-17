@@ -110,7 +110,7 @@ stylo.dendrogram()         # hierarchical clustering tree
 
 ## Methods
 
-<h3 id="stylometry-bootstrap_predict"><code>Stylometry.bootstrap_predict()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1292" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="stylometry-bootstrap_predict"><code>Stylometry.bootstrap_predict()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1384" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">bootstrap_predict</span>(<span class="sig-param">text</span><span class="sig-punct">:</span> <span class="sig-type">list[str]</span>, <span class="sig-param">n_iter</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">100</span>, <span class="sig-param">sample_ratio</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">0.8</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">seed</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -161,7 +161,7 @@ print(f"Vote distribution: {result['distribution']}")
 ```
 
 
-<h3 id="stylometry-dendrogram"><code>Stylometry.dendrogram()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L2257" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="stylometry-dendrogram"><code>Stylometry.dendrogram()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L2459" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">dendrogram</span>(<span class="sig-param">method</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'average'</span>, <span class="sig-param">level</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'document'</span>, <span class="sig-param">orientation</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'top'</span>, <span class="sig-param">figsize</span><span class="sig-punct">:</span> <span class="sig-type">tuple[int, int]</span> <span class="sig-punct">=</span> <span class="sig-default">(12, 8)</span>, <span class="sig-param">labels</span><span class="sig-punct">:</span> <span class="sig-type">list[str] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">title</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">fontsize</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">color_threshold</span><span class="sig-punct">:</span> <span class="sig-type">float | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">color_mode</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'clusters'</span>, <span class="sig-param">above_threshold_color</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'C0'</span>, <span class="sig-param">filename</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">show</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -191,15 +191,44 @@ Visualize hierarchical clustering as a dendrogram.
 **Returns:**
 None if show=True, otherwise dict with 'fig', 'ax', and dendrogram data.
 
+**Example:**
 
-<h3 id="stylometry-distance"><code>Stylometry.distance()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1655" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. With `show=False` you get scipy's
+dendrogram data plus the figure; `ivl` lists the leaves from left to right:
+
+```python
+tree = stylo.dendrogram(show=False)
+tree["ivl"][:4]
+# → ['storyteller_1', 'storyteller_3', 'chronicler_3', 'storyteller_4']
+tree["fig"].savefig("tree.png")
+stylo.dendrogram(method="ward", distance="euclidean", color_mode="branches")
+```
+
+
+<h3 id="stylometry-distance"><code>Stylometry.distance()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1757" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">distance</span>(<span class="sig-param">a</span><span class="sig-punct">:</span> <span class="sig-type">str | list[str]</span>, <span class="sig-param">b</span><span class="sig-punct">:</span> <span class="sig-type">str | list[str]</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
 Compute the distance between two documents. Lower = more similar.
 
+**Example:**
 
-<h3 id="stylometry-distance_matrix"><code>Stylometry.distance_matrix()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1724" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. Each argument may be a fitted document id
+or a list of tokens:
+
+```python
+round(stylo.distance("chronicler_1", "chronicler_2"), 2)
+# → 0.98
+round(stylo.distance("chronicler_1", "storyteller_1"), 2)
+# → 1.51
+round(stylo.distance(unsigned, "storyteller_3"), 2)
+# → 0.34
+round(stylo.distance(unsigned, "storyteller_3", distance="burrows_delta"), 2)
+# → 0.3
+```
+
+
+<h3 id="stylometry-distance_matrix"><code>Stylometry.distance_matrix()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1848" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">distance_matrix</span>(<span class="sig-param">level</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'document'</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -211,6 +240,25 @@ Compute pairwise distance matrix from fitted data.
 
 **Returns:**
 (distance_matrix, labels)
+
+**Example:**
+
+Continuing the class example above:
+
+```python
+matrix, labels = stylo.distance_matrix()
+matrix.shape
+# → (8, 8)
+labels[:2], labels[-1]
+# → (['chronicler_1', 'chronicler_2'], 'storyteller_4')
+matrix[:3, :3].round(2)
+# → array([[0.  , 0.98, 0.94],
+#          [0.98, 0.  , 1.13],
+#          [0.94, 1.13, 0.  ]])
+author_matrix, authors = stylo.distance_matrix(level="author", distance="burrows_delta")
+authors
+# → ['chronicler', 'storyteller']
+```
 
 
 <h3 id="stylometry-fit_transform"><code>Stylometry.fit_transform()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L833" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
@@ -228,8 +276,34 @@ Fit the model on a corpus and transform documents to feature vectors.
 - `labels`: Optional list of labels for list input. Documents sharing
   the same label are grouped together.
 
+**Example:**
 
-<h3 id="stylometry-get_author_profile"><code>Stylometry.get_author_profile()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1820" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above: `fit_transform` returns `None` and
+stores the fitted state on the model. Document ids are built from the author
+name plus a running number:
+
+```python
+stylo.fit_transform(corpus)
+stylo.authors
+# → ['chronicler', 'storyteller']
+stylo.document_ids[:3]
+# → ['chronicler_1', 'chronicler_2', 'chronicler_3']
+len(stylo.features), stylo.features[:6]
+# → (30, ['的', '茶', '泉', '山', '其', '不'])
+```
+
+A plain list of documents also works; `labels` groups them by author:
+
+```python
+docs = corpus["chronicler"] + corpus["storyteller"]
+other = Stylometry(n_features=30, ngram_range=(1, 2))
+other.fit_transform(docs, labels=["A"] * 4 + ["B"] * 4)
+other.document_ids[:2], other.document_ids[-1]
+# → (['A_1', 'A_2'], 'B_4')
+```
+
+
+<h3 id="stylometry-get_author_profile"><code>Stylometry.get_author_profile()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1985" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_author_profile</span>(<span class="sig-param">author</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -237,8 +311,22 @@ Get the feature values for a specific author.
 
 Returns a DataFrame with 'feature' and 'value' columns, sorted by value descending.
 
+**Example:**
 
-<h3 id="stylometry-get_feature_comparison"><code>Stylometry.get_feature_comparison()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1838" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above, the storyteller's most over-used
+features (z-scores averaged over their documents):
+
+```python
+stylo.get_author_profile("storyteller").head(4).round(2)
+# →    feature  value
+#   0        的   0.97
+#   6        来   0.72
+#   7        一   0.68
+#   19       就   0.55
+```
+
+
+<h3 id="stylometry-get_feature_comparison"><code>Stylometry.get_feature_comparison()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L2014" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_feature_comparison</span>()</code></pre>
 
@@ -246,8 +334,27 @@ Get a comparison table of feature values across all fitted authors.
 
 Returns a DataFrame with one column per author plus a 'variance' column.
 
+**Example:**
 
-<h3 id="stylometry-hierarchical_clustering"><code>Stylometry.hierarchical_clustering()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1745" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. Sorted by variance, the top rows show the
+features that separate the two writers most: vernacular 的/来/一 against
+classical 之/其:
+
+```python
+comparison = stylo.get_feature_comparison()
+comparison.head(5).round(2)
+# →    feature  chronicler  storyteller  variance
+#   0        的       -0.97         0.97      1.89
+#   13       之        0.77        -0.77      1.19
+#   4        其        0.73        -0.73      1.06
+#   6        来       -0.72         0.72      1.04
+#   7        一       -0.68         0.68      0.93
+comparison.loc[comparison["chronicler"] > 0, "feature"].head(3).tolist()
+# → ['之', '其', '清']
+```
+
+
+<h3 id="stylometry-hierarchical_clustering"><code>Stylometry.hierarchical_clustering()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1885" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">hierarchical_clustering</span>(<span class="sig-param">method</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'average'</span>, <span class="sig-param">level</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'document'</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -262,8 +369,24 @@ Perform hierarchical clustering on fitted data.
 **Returns:**
 (linkage_matrix, labels)
 
+**Example:**
 
-<h3 id="stylometry-most_similar"><code>Stylometry.most_similar()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1602" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. Each row of the scipy linkage matrix is
+`[cluster_a, cluster_b, distance, size]`; the first merge joins
+storyteller_1 (index 4) and storyteller_3 (index 6):
+
+```python
+Z, labels = stylo.hierarchical_clustering(method="average")
+Z.shape
+# → (7, 4)
+Z[0].round(2)
+# → array([4.  , 6.  , 0.77, 2.  ])
+labels[4], labels[6]
+# → ('storyteller_1', 'storyteller_3')
+```
+
+
+<h3 id="stylometry-most_similar"><code>Stylometry.most_similar()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1694" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">most_similar</span>(<span class="sig-param">query</span><span class="sig-punct">:</span> <span class="sig-type">str | list[str]</span>, <span class="sig-param">k</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">return_distance</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -278,8 +401,21 @@ Find the most similar documents to a query.
 **Returns:**
 List of (doc_id, value) tuples sorted by similarity (most similar first).
 
+**Example:**
 
-<h3 id="stylometry-plot"><code>Stylometry.plot()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1862" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. Query with a list of tokens, or with a
+fitted document id (the document itself is then left out of the results):
+
+```python
+[(doc, round(s, 2)) for doc, s in stylo.most_similar(unsigned, k=3)]
+# → [('storyteller_3', 0.66), ('storyteller_1', 0.26), ('chronicler_4', 0.02)]
+[(doc, round(d, 2))
+ for doc, d in stylo.most_similar("storyteller_3", k=2, return_distance=True)]
+# → [('storyteller_1', 0.77), ('chronicler_4', 0.89)]
+```
+
+
+<h3 id="stylometry-plot"><code>Stylometry.plot()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L2054" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">plot</span>(<span class="sig-param">method</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'pca'</span>, <span class="sig-param">level</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'document'</span>, <span class="sig-param">figsize</span><span class="sig-punct">:</span> <span class="sig-type">tuple[int, int]</span> <span class="sig-punct">=</span> <span class="sig-default">(10, 8)</span>, <span class="sig-param">show_labels</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>, <span class="sig-param">labels</span><span class="sig-punct">:</span> <span class="sig-type">list[str] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">title</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">colors</span><span class="sig-punct">:</span> <span class="sig-type">dict[str, str] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">marker_size</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">100</span>, <span class="sig-param">fontsize</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">12</span>, <span class="sig-param">filename</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">random_state</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">42</span>, <span class="sig-param">show</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>, <span class="sig-param">show_loadings</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">n_loadings</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">20</span>, <span class="sig-param">loading_by</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'pc'</span>, <span class="sig-param">loading_scale</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">1.0</span>, <span class="sig-param">loading_alpha</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">0.5</span>, <span class="sig-param">loading_color</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'gray'</span>)</code></pre>
 
@@ -314,8 +450,21 @@ Create a 2D scatter plot of documents or authors.
 **Returns:**
 None if show=True, otherwise (fig, ax) tuple.
 
+**Example:**
 
-<h3 id="stylometry-predict"><code>Stylometry.predict()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1108" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. With `show=False` the figure is returned
+for further editing instead of being displayed:
+
+```python
+fig, ax = stylo.plot(method="pca", show=False)
+ax.get_xlabel()
+# → 'PC1 (31.3%)'
+fig, ax = stylo.plot(method="pca", show_loadings=True, n_loadings=5, show=False)
+stylo.plot(method="mds", level="author", filename="authors_mds.png")
+```
+
+
+<h3 id="stylometry-predict"><code>Stylometry.predict()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1139" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">predict</span>(<span class="sig-param">text</span><span class="sig-punct">:</span> <span class="sig-type">list[str]</span>, <span class="sig-param">k</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">1</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">classifier</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -332,8 +481,28 @@ List of (author, score) tuples.
 - For 'delta': score is distance (lower = more similar)
 - For 'svm': score is probability (higher = more likely)
 
+**Example:**
 
-<h3 id="stylometry-predict_author"><code>Stylometry.predict_author()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1220" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. With the default delta classifier the
+scores are distances (lower = closer):
+
+```python
+[(author, round(d, 2)) for author, d in stylo.predict(unsigned, k=2)]
+# → [('storyteller', 0.65), ('chronicler', 1.35)]
+[(author, round(d, 2))
+ for author, d in stylo.predict(unsigned, k=2, distance="burrows_delta")]
+# → [('storyteller', 0.56), ('chronicler', 0.89)]
+```
+
+With `classifier="svm"` the scores are probabilities (higher = likelier):
+
+```python
+[(author, round(p, 2)) for author, p in stylo.predict(unsigned, k=2, classifier="svm")]
+# → [('storyteller', 0.72), ('chronicler', 0.28)]
+```
+
+
+<h3 id="stylometry-predict_author"><code>Stylometry.predict_author()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1266" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">predict_author</span>(<span class="sig-param">text</span><span class="sig-punct">:</span> <span class="sig-type">list[str]</span>, <span class="sig-param">k</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">1</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">classifier</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -349,8 +518,30 @@ Convenience method to get just the predicted author name.
 **Returns:**
 Predicted author name (str).
 
+**Example:**
 
-<h3 id="stylometry-predict_confidence"><code>Stylometry.predict_confidence()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1253" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+stylo.predict_author(unsigned)
+# → 'storyteller'
+stylo.predict_author(unsigned, classifier="svm")
+# → 'storyteller'
+```
+
+In `mode="instance"`, `k` sets how many nearest documents vote:
+
+```python
+nearest = Stylometry(n_features=30, ngram_range=(1, 2), mode="instance")
+nearest.fit_transform(corpus)
+[author for author, _ in nearest.predict(unsigned, k=3)]
+# → ['storyteller', 'storyteller', 'chronicler']
+nearest.predict_author(unsigned, k=3)
+# → 'storyteller'
+```
+
+
+<h3 id="stylometry-predict_confidence"><code>Stylometry.predict_confidence()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1316" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">predict_confidence</span>(<span class="sig-param">text</span><span class="sig-punct">:</span> <span class="sig-type">list[str]</span>, <span class="sig-param">k</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">1</span>, <span class="sig-param">classifier</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -361,8 +552,46 @@ Abstracts away the difference between delta (distance) and SVM (probability).
 **Returns:**
 List of (author, confidence) tuples where confidence is 0-1, higher = more likely.
 
+**Example:**
 
-<h3 id="stylometry-rolling_delta"><code>Stylometry.rolling_delta()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1457" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. For the delta classifier the distances to
+each author are turned into scores that sum to 1 (a softmax over negative
+distances, so even clear cases rarely approach 1.0):
+
+```python
+[(author, round(c, 2)) for author, c in stylo.predict_confidence(unsigned, k=2)]
+# → [('storyteller', 0.67), ('chronicler', 0.33)]
+```
+
+With `classifier="svm"` the scores are calibrated SVM probabilities:
+
+```python
+[(author, round(c, 2))
+ for author, c in stylo.predict_confidence(unsigned, k=2, classifier="svm")]
+# → [('storyteller', 0.72), ('chronicler', 0.28)]
+```
+
+A classical-sounding line leans the other way:
+
+```python
+line = list("崖下旧有画师居之不知其姓名或曰前朝之遗民也")
+[(author, round(c, 2)) for author, c in stylo.predict_confidence(line, k=2)]
+# → [('chronicler', 0.69), ('storyteller', 0.31)]
+[(author, round(c, 2))
+ for author, c in stylo.predict_confidence(line, k=2, classifier="svm")]
+# → [('chronicler', 0.94), ('storyteller', 0.06)]
+```
+
+A passage that switches register halfway through sits right on the fence:
+
+```python
+mixed = list("画师每日清晨登青崖观云其后归寺作画他说山里的雾比茶还要香")
+[(author, round(c, 2)) for author, c in stylo.predict_confidence(mixed, k=2)]
+# → [('chronicler', 0.5), ('storyteller', 0.5)]
+```
+
+
+<h3 id="stylometry-rolling_delta"><code>Stylometry.rolling_delta()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1549" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">rolling_delta</span>(<span class="sig-param">text</span><span class="sig-punct">:</span> <span class="sig-type">list[str]</span>, <span class="sig-param">reference</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">window</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">5000</span>, <span class="sig-param">step</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">1000</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">show</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>, <span class="sig-param">figsize</span><span class="sig-punct">:</span> <span class="sig-type">tuple[int, int]</span> <span class="sig-punct">=</span> <span class="sig-default">(12, 6)</span>, <span class="sig-param">title</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">filename</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -413,14 +642,26 @@ print(results[['position', 'distance']])
 ```
 
 
-<h3 id="stylometry-similarity"><code>Stylometry.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1673" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="stylometry-similarity"><code>Stylometry.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1788" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">similarity</span>(<span class="sig-param">a</span><span class="sig-punct">:</span> <span class="sig-type">str | list[str]</span>, <span class="sig-param">b</span><span class="sig-punct">:</span> <span class="sig-type">str | list[str]</span>, <span class="sig-param">distance</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
 Compute the similarity between two documents. Higher = more similar.
 
+**Example:**
 
-<h3 id="stylometry-transform"><code>Stylometry.transform()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1043" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. For cosine, similarity is
+`1 - distance`; for the other metrics it is `1 / (1 + distance)`:
+
+```python
+round(stylo.similarity(unsigned, "storyteller_3"), 2)
+# → 0.66
+round(stylo.similarity("chronicler_1", "chronicler_2", distance="manhattan"), 3)
+# → 0.026
+```
+
+
+<h3 id="stylometry-transform"><code>Stylometry.transform()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1064" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">transform</span>(<span class="sig-param">tokens</span><span class="sig-punct">:</span> <span class="sig-type">list[str]</span>, <span class="sig-param">warn_oov</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -434,8 +675,21 @@ Transform a tokenized text to a feature vector using fitted features.
 **Returns:**
 Feature vector (numpy array)
 
+**Example:**
 
-<h3 id="stylometry-vocabulary_stats"><code>Stylometry.vocabulary_stats()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1793" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above, turn the unsigned passage into a vector
+over the 30 fitted features (z-scored against the training corpus):
+
+```python
+vec = stylo.transform(unsigned)
+vec.shape
+# → (30,)
+vec[:5].round(2)
+# → array([ 0.06, -0.93, -0.57, -0.73, -0.73])
+```
+
+
+<h3 id="stylometry-vocabulary_stats"><code>Stylometry.vocabulary_stats()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/stylometry.py#L1946" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">vocabulary_stats</span>()</code></pre>
 
@@ -443,3 +697,18 @@ Get vocabulary richness statistics for all fitted documents.
 
 **Returns:**
 DataFrame with columns: doc_id, author, yule_k, token_count, type_count
+
+**Example:**
+
+Continuing the class example above:
+
+```python
+stats = stylo.vocabulary_stats()
+stats[["doc_id", "token_count", "type_count", "ttr"]].head(3).round(2)
+# →          doc_id  token_count  type_count   ttr
+#   0  chronicler_1           29          25  0.86
+#   1  chronicler_2           25          23  0.92
+#   2  chronicler_3           25          24  0.96
+stats.groupby("author")["token_count"].mean().round(1).to_dict()
+# → {'chronicler': 26.2, 'storyteller': 34.5}
+```

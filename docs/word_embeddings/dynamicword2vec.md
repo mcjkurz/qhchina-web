@@ -69,43 +69,52 @@ regularization strength.
 - `**kwargs`: Arguments passed to Word2Vec (vector_size, window, epochs, etc.).
 
 **Example:**
+
+Two invented corpora from the fictional town of 云栖镇, one per period.
+Tea moves from the teahouse into the export trade, boats from sails to
+steam, and the academy from the classics to mathematics:
+
 ```python
-from qhchina.analytics import DynamicWord2Vec, LineSentenceFile
-
-corpora = {
-    "1800s": LineSentenceFile("corpus_1800s.txt"),
-    "1900s": LineSentenceFile("corpus_1900s.txt"),
-    "2000s": LineSentenceFile("corpus_2000s.txt"),
-}
-
-# Joint training with Procrustes alignment
+from qhchina.analytics import DynamicWord2Vec
+qing = [
+    ["茶馆", "里", "说书", "人", "喝", "茶"],
+    ["掌柜", "泡", "茶", "招待", "乡绅"],
+    ["船家", "摇橹", "撑", "船", "过江"],
+    ["船", "扬帆", "运", "米", "到", "码头"],
+    ["秀才", "在", "书院", "读", "经义"],
+    ["先生", "在", "书院", "讲", "经义"],
+    ["洋行", "在", "码头", "收购", "生丝"],
+] * 50
+minguo = [
+    ["洋行", "收购", "茶", "出口"],
+    ["茶厂", "用", "机器", "制", "茶"],
+    ["船", "烧", "煤", "鸣", "汽笛"],
+    ["轮船", "公司", "的", "船", "运", "洋货", "到", "码头"],
+    ["学生", "在", "书院", "学", "算学"],
+    ["先生", "在", "书院", "讲", "算学"],
+    ["茶馆", "里", "说书", "讲", "新闻"],
+] * 50
 model = DynamicWord2Vec(
-    sentences=corpora,
-    training_mode="joint",
-    temporal_lambda=0.1,
-    vector_size=100,
-    window=5,
-    epochs=5,
+    sentences={"清末": qing, "民国": minguo},
+    vector_size=20, window=2, min_word_count=1,
+    sample=0, alpha=0.05, epochs=30, seed=42,
 )
-model.train(epochs=5)
-
-# Query embeddings per period
-vec = model.get_vector("economy", time_label="2000s")
-drift = model.calculate_temporal_drift("economy")
-
-# Sequential training (Kim et al. 2014)
-model = DynamicWord2Vec(
-    sentences=corpora,
-    training_mode="sequential",
-    epochs=5,
-)
-model.train(epochs=5)
+loss = model.train()
+[word for word, _ in model.most_similar("茶", "清末", topn=3)]
+# → ['说书', '招待', '泡']
+[word for word, _ in model.most_similar("茶", "民国", topn=3)]
+# → ['用', '收购', '泡']
+model["茶", "民国"].shape
+# → (20,)
 ```
+
+For sequential training (Kim et al. 2014), pass `training_mode="sequential"`.
+For large corpora, pass [`LineSentenceFile`](/docs/helpers/linesentencefile/) objects instead of lists.
 
 
 ## Methods
 
-<h3 id="dynamicword2vec-build_vocab"><code>DynamicWord2Vec.build_vocab()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L348" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="dynamicword2vec-build_vocab"><code>DynamicWord2Vec.build_vocab()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L356" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">build_vocab</span>(<span class="sig-param">sentences</span><span class="sig-punct">:</span> <span class="sig-type">Iterable[list[str]] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -118,8 +127,22 @@ respecting the sampling strategy to match training data distribution.
 - `sentences`: Ignored. DynamicWord2Vec uses internal corpora instead.
   Accepted for API compatibility with the parent class.
 
+**Example:**
 
-<h3 id="dynamicword2vec-calculate_semantic_change"><code>DynamicWord2Vec.calculate_semantic_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L905" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above, `train()` builds the shared
+vocabulary automatically; call `build_vocab` yourself to inspect it first:
+
+```python
+fresh = DynamicWord2Vec({"清末": qing, "民国": minguo}, min_word_count=1, epochs=1)
+fresh.build_vocab()
+len(fresh.vocab)
+# → 47
+fresh.period_vocab_counts["民国"]["茶"]
+# → 100
+```
+
+
+<h3 id="dynamicword2vec-calculate_semantic_change"><code>DynamicWord2Vec.calculate_semantic_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L993" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">calculate_semantic_change</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">filters</span><span class="sig-punct">:</span> <span class="sig-type">dict | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -163,7 +186,7 @@ changes = model.calculate_semantic_change(
 ```
 
 
-<h3 id="dynamicword2vec-calculate_temporal_drift"><code>DynamicWord2Vec.calculate_temporal_drift()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L871" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="dynamicword2vec-calculate_temporal_drift"><code>DynamicWord2Vec.calculate_temporal_drift()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L949" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">calculate_temporal_drift</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -179,8 +202,21 @@ the word's embedding at time i and time i+1.
 **Raises:**
 - `KeyError`: If word is not in vocabulary.
 
+**Example:**
 
-<h3 id="dynamicword2vec-export"><code>DynamicWord2Vec.export()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1183" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. Temporal regularization keeps drift
+small, so compare values across words rather than reading them in isolation:
+
+```python
+drift = model.calculate_temporal_drift("茶")
+drift.shape                 # one value per pair of adjacent periods
+# → (1,)
+round(float(drift[0]), 2)
+# → 0.06
+```
+
+
+<h3 id="dynamicword2vec-export"><code>DynamicWord2Vec.export()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1295" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">export</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -194,8 +230,19 @@ Use `save()` and `load()` instead to preserve all model data.
 **Raises:**
 - `NotImplementedError`: Always raised.
 
+**Example:**
 
-<h3 id="dynamicword2vec-get_all_time_vectors"><code>DynamicWord2Vec.get_all_time_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L797" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.export("dynamic_vectors.bin")
+# → Traceback (most recent call last):
+#       ...
+#   NotImplementedError: export() is not supported for DynamicWord2Vec. ...
+```
+
+
+<h3 id="dynamicword2vec-get_all_time_vectors"><code>DynamicWord2Vec.get_all_time_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L861" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_all_time_vectors</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">normalize</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
@@ -212,8 +259,17 @@ at each time slice.
 **Raises:**
 - `KeyError`: If word is not in vocabulary.
 
+**Example:**
 
-<h3 id="dynamicword2vec-get_time_labels"><code>DynamicWord2Vec.get_time_labels()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1017" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above, one row per period:
+
+```python
+model.get_all_time_vectors("茶").shape
+# → (2, 20)
+```
+
+
+<h3 id="dynamicword2vec-get_time_labels"><code>DynamicWord2Vec.get_time_labels()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1105" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_time_labels</span>()</code></pre>
 
@@ -222,8 +278,17 @@ Get the list of time period labels.
 **Returns:**
 List of time period labels in temporal order.
 
+**Example:**
 
-<h3 id="dynamicword2vec-get_vector"><code>DynamicWord2Vec.get_vector()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L726" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.get_time_labels()
+# → ['清末', '民国']
+```
+
+
+<h3 id="dynamicword2vec-get_vector"><code>DynamicWord2Vec.get_vector()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L758" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_vector</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">time_label</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">normalize</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
@@ -240,8 +305,20 @@ Word vector as numpy array of shape (vector_size,).
 **Raises:**
 - `KeyError`: If word is not in vocabulary or time_label is invalid.
 
+**Example:**
 
-<h3 id="dynamicword2vec-load"><code>DynamicWord2Vec.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1086" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.get_vector("茶", "清末").shape
+# → (20,)
+vec = model.get_vector("茶", "民国", normalize=True)
+round(float((vec ** 2).sum()), 3)
+# → 1.0
+```
+
+
+<h3 id="dynamicword2vec-load"><code>DynamicWord2Vec.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1188" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -256,8 +333,21 @@ Loaded DynamicWord2Vec model.
 **Raises:**
 - `ValueError`: If the file doesn't contain DynamicWord2Vec data.
 
+**Example:**
 
-<h3 id="dynamicword2vec-load_vectors"><code>DynamicWord2Vec.load_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1201" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.save("dynamic_model.pkl")
+loaded = DynamicWord2Vec.load("dynamic_model.pkl")
+loaded.U.shape == model.U.shape
+# → True
+loaded.similarity("茶", "洋行", "民国") == model.similarity("茶", "洋行", "民国")
+# → True
+```
+
+
+<h3 id="dynamicword2vec-load_vectors"><code>DynamicWord2Vec.load_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1321" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load_vectors</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -271,8 +361,18 @@ Use `DynamicWord2Vec.load()` to load a saved DynamicWord2Vec model.
 **Raises:**
 - `NotImplementedError`: Always raised.
 
+**Example:**
 
-<h3 id="dynamicword2vec-most_similar"><code>DynamicWord2Vec.most_similar()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L825" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+```python
+from qhchina.analytics import DynamicWord2Vec
+DynamicWord2Vec.load_vectors("vectors.bin")
+# → Traceback (most recent call last):
+#       ...
+#   NotImplementedError: load_vectors() is not supported for DynamicWord2Vec. ...
+```
+
+
+<h3 id="dynamicword2vec-most_similar"><code>DynamicWord2Vec.most_similar()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L895" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">most_similar</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">time_label</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">topn</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">cross_space</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
@@ -291,8 +391,19 @@ List of (word, similarity) tuples sorted by descending similarity.
 **Raises:**
 - `KeyError`: If word is not in vocabulary or time_label is invalid.
 
+**Example:**
 
-<h3 id="dynamicword2vec-save"><code>DynamicWord2Vec.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1026" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+[word for word, _ in model.most_similar("茶", "清末", topn=3)]
+# → ['说书', '招待', '泡']
+[word for word, _ in model.most_similar("茶", "民国", topn=3)]
+# → ['用', '收购', '泡']
+```
+
+
+<h3 id="dynamicword2vec-save"><code>DynamicWord2Vec.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1120" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">save</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -303,15 +414,50 @@ Saves all temporal embeddings, labels, and configuration parameters.
 **Parameters:**
 - `path`: Path to save the model.
 
+**Example:**
 
-<h3 id="dynamicword2vec-similarity"><code>DynamicWord2Vec.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L773" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.save("dynamic_model.pkl")
+loaded = DynamicWord2Vec.load("dynamic_model.pkl")
+loaded.get_time_labels()
+# → ['清末', '民国']
+```
+
+
+<h3 id="dynamicword2vec-similarity"><code>DynamicWord2Vec.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L814" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">similarity</span>(<span class="sig-param">word1</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">word2</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">time_label</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">cross_space</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
-Calculate similarity within one explicitly selected time slice.
+Calculate cosine similarity between two words within one time slice.
+
+**Parameters:**
+- `word1`: First word (always from `U`).
+- `word2`: Second word (from `U`, or `V` when `cross_space=True`).
+- `time_label`: Time period label (must be one of the labels from initialization).
+- `cross_space`: If True, compare `U[t, word1]` with `V[t, word2]`.
+
+**Returns:**
+Cosine similarity between the two words (float between -1 and 1).
+
+**Raises:**
+- `KeyError`: If either word is not in the vocabulary or time_label is invalid.
+
+**Example:**
+
+Continuing the class example above, 茶 drifts away from storytelling
+and towards the foreign firms:
+
+```python
+[round(model.similarity("茶", "说书", period), 2) for period in ["清末", "民国"]]
+# → [0.61, 0.35]
+[round(model.similarity("茶", "洋行", period), 2) for period in ["清末", "民国"]]
+# → [0.22, 0.47]
+```
 
 
-<h3 id="dynamicword2vec-train"><code>DynamicWord2Vec.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L549" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="dynamicword2vec-train"><code>DynamicWord2Vec.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L568" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">train</span>(<span class="sig-param">sentences</span><span class="sig-punct">:</span> <span class="sig-type">dict[str, Iterable[list[str]]] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">epochs</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">update_vocab</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">reset_lr</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -329,3 +475,19 @@ Dispatches to joint or sequential training based on `training_mode`.
 
 **Returns:**
 Final loss value if calculate_loss is True, None otherwise.
+
+**Example:**
+
+Continuing the class example above, train the same corpora
+sequentially instead, each period starting from the previous one:
+
+```python
+seq_model = DynamicWord2Vec(
+    sentences={"清末": qing, "民国": minguo}, training_mode="sequential",
+    vector_size=20, window=2, min_word_count=1,
+    sample=0, alpha=0.05, epochs=30, seed=42,
+)
+loss = seq_model.train()
+[word for word, _ in seq_model.most_similar("茶", "民国", topn=3)]
+# → ['生丝', '用', '茶厂']
+```

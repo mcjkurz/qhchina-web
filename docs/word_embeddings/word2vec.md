@@ -73,31 +73,36 @@ to begin training.
   Defaults to True if sentences is a list, False otherwise.
 
 **Example:**
+
+A toy corpus in which boatmen and fishermen share contexts, as do
+students and teachers. Real corpora need far more text:
+
 ```python
-from qhchina.analytics import Word2Vec, LineSentenceFile
-
-# From a list of tokenized sentences
-sentences = [['我', '喜欢', '学习'], ['他', '喜欢', '运动']]
-model = Word2Vec(sentences, vector_size=100, window=5, min_word_count=1, epochs=5)
-model.train(epochs=5)
-
-# From a text file (memory-efficient for large corpora)
-# File format: one sentence per line, tokens separated by spaces
-sentences = LineSentenceFile("corpus.txt")
-model = Word2Vec(sentences, vector_size=100, epochs=5)
-model.train(epochs=5)
-
-# Get word vector
-vector = model['喜欢']
-
-# Find similar words
-similar = model.most_similar('喜欢', topn=5)
+from qhchina.analytics import Word2Vec
+sentences = [
+    ["茶农", "上山", "采", "新茶"], ["茶商", "下山", "买", "新茶"],
+    ["船夫", "过河", "运", "粮食"], ["渔夫", "过河", "运", "鲜鱼"],
+    ["学生", "进", "书院", "读书"], ["先生", "进", "书院", "讲学"],
+] * 50
+model = Word2Vec(sentences, vector_size=20, window=2, min_word_count=1, sg=1,
+                 sample=0, alpha=0.05, epochs=30, seed=42)
+loss = model.train()      # returns the average training loss
+round(model.similarity("船夫", "渔夫"), 2)
+# → 1.0
+[word for word, _ in model.most_similar("船夫", topn=3)]
+# → ['渔夫', '粮食', '鲜鱼']
+model["新茶"].shape
+# → (20,)
 ```
+
+For large corpora, stream sentences from a text file (one sentence per
+line, tokens separated by spaces) with `LineSentenceFile("corpus.txt")`
+instead of passing a list.
 
 
 ## Methods
 
-<h3 id="word2vec-build_vocab"><code>Word2Vec.build_vocab()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L235" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="word2vec-build_vocab"><code>Word2Vec.build_vocab()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L239" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">build_vocab</span>(<span class="sig-param">sentences</span><span class="sig-punct">:</span> <span class="sig-type">Iterable[list[str]]</span>)</code></pre>
 
@@ -109,8 +114,22 @@ Build vocabulary from sentences.
 **Raises:**
 - `ValueError`: If sentences is empty or contains no words.
 
+**Example:**
 
-<h3 id="word2vec-export"><code>Word2Vec.export()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1347" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above, `train()` builds the vocabulary
+automatically; call `build_vocab` yourself to inspect it before training:
+
+```python
+fresh = Word2Vec(vector_size=20, min_word_count=1, epochs=5)
+fresh.build_vocab(sentences)
+len(fresh.vocab)
+# → 19
+fresh.word_counts["书院"]
+# → 100
+```
+
+
+<h3 id="word2vec-export"><code>Word2Vec.export()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1389" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">export</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -150,7 +169,7 @@ kv = KeyedVectors.load_word2vec_format("vectors.bin", binary=True)
 ```
 
 
-<h3 id="word2vec-get_vector"><code>Word2Vec.get_vector()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1155" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="word2vec-get_vector"><code>Word2Vec.get_vector()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1170" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_vector</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">normalize</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
@@ -166,8 +185,22 @@ Word vector as numpy array of shape (vector_size,).
 **Raises:**
 - `KeyError`: If word is not in vocabulary.
 
+**Example:**
 
-<h3 id="word2vec-load"><code>Word2Vec.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1439" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.get_vector("船夫").shape
+# → (20,)
+vec = model.get_vector("船夫", normalize=True)
+round(float((vec ** 2).sum()), 3)
+# → 1.0
+"龙王" in model          # check membership first to avoid a KeyError
+# → False
+```
+
+
+<h3 id="word2vec-load"><code>Word2Vec.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1481" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -179,8 +212,21 @@ Load a model from a file.
 **Returns:**
 Loaded Word2Vec model.
 
+**Example:**
 
-<h3 id="word2vec-load_vectors"><code>Word2Vec.load_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1486" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.save("word2vec_model.pkl")
+loaded = Word2Vec.load("word2vec_model.pkl")
+len(loaded.vocab)
+# → 19
+[word for word, _ in loaded.most_similar("船夫", topn=3)]
+# → ['渔夫', '粮食', '鲜鱼']
+```
+
+
+<h3 id="word2vec-load_vectors"><code>Word2Vec.load_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1538" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load_vectors</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -232,7 +278,7 @@ model.train(new_sentences, epochs=5, update_vocab=True)
 ```
 
 
-<h3 id="word2vec-most_similar"><code>Word2Vec.most_similar()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1204" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="word2vec-most_similar"><code>Word2Vec.most_similar()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1230" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">most_similar</span>(<span class="sig-param">query</span><span class="sig-punct">:</span> <span class="sig-type">str | numpy.ndarray</span>, <span class="sig-param">topn</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">exclude</span><span class="sig-punct">:</span> <span class="sig-type">list[str] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">cross_space</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
@@ -268,7 +314,7 @@ model.most_similar(vec, topn=5, exclude=["king", "man", "woman"])
 ```
 
 
-<h3 id="word2vec-save"><code>Word2Vec.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1314" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="word2vec-save"><code>Word2Vec.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1348" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">save</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -281,8 +327,19 @@ needed during training, not inference.
 **Parameters:**
 - `path`: Path to save the model.
 
+**Example:**
 
-<h3 id="word2vec-similarity"><code>Word2Vec.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1279" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.save("word2vec_model.pkl")
+loaded = Word2Vec.load("word2vec_model.pkl")
+loaded.similarity("船夫", "渔夫") == model.similarity("船夫", "渔夫")
+# → True
+```
+
+
+<h3 id="word2vec-similarity"><code>Word2Vec.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1305" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">similarity</span>(<span class="sig-param">word1</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">word2</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">cross_space</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
@@ -300,8 +357,19 @@ Cosine similarity between the two words (float between -1 and 1).
 **Raises:**
 - `KeyError`: If either word is not in the vocabulary.
 
+**Example:**
 
-<h3 id="word2vec-train"><code>Word2Vec.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L913" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+round(model.similarity("船夫", "渔夫"), 2)
+# → 1.0
+round(model.similarity("船夫", "先生"), 2)
+# → 0.23
+```
+
+
+<h3 id="word2vec-train"><code>Word2Vec.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L928" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">train</span>(<span class="sig-param">sentences</span><span class="sig-punct">:</span> <span class="sig-type">Iterable[list[str]] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">epochs</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">update_vocab</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">reset_lr</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 

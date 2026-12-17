@@ -324,7 +324,7 @@
         "name": "DynamicWord2Vec.similarity()",
         "anchor": "dynamicword2vec-similarity",
         "url": "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity",
-        "summary": "Calculate similarity within one explicitly selected time slice."
+        "summary": "Calculate cosine similarity between two words within one time slice."
       },
       {
         "name": "DynamicWord2Vec.train()",
@@ -354,7 +354,7 @@
         "name": "GloVe.similarity()",
         "anchor": "glove-similarity",
         "url": "/docs/word_embeddings/glove/#glove-similarity",
-        "summary": "No description available."
+        "summary": "Calculate cosine similarity between two words."
       },
       {
         "name": "GloVe.train()",

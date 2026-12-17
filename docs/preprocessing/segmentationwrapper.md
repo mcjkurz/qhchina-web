@@ -68,8 +68,36 @@ segmenter.segment("青崖 之 下 有 废寺\n画师 不 言 姓名")
 
 Clean up resources. Call this when done with the segmenter.
 
+**Example:**
 
-<h3 id="segmentationwrapper-reset_user_dict"><code>SegmentationWrapper.reset_user_dict()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L233" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+A `user_dict` given as a list or dict is written to a temporary file;
+`close()` deletes it. Using the segmenter as a context manager calls
+`close()` automatically:
+
+```python
+from qhchina.preprocessing import JiebaSegmenter
+text = "云栖镇的茶农天不亮就上山了。雾气还没散，采茶的歌声已经从山腰传来。"
+with JiebaSegmenter(user_dict=["山腰传来"]) as segmenter:
+    tokens = segmenter.segment(text)
+tokens[-3:]
+# → ['从', '山腰传来', '。']
+```
+
+The explicit form is equivalent (and safe to call more than once):
+
+```python
+segmenter.close()
+```
+
+Closing does not unload the words from Jieba's global dictionary; use
+`reset_user_dict()` for that:
+
+```python
+segmenter.reset_user_dict()
+```
+
+
+<h3 id="segmentationwrapper-reset_user_dict"><code>SegmentationWrapper.reset_user_dict()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L256" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">reset_user_dict</span>()</code></pre>
 
@@ -78,8 +106,25 @@ Reset the user dictionary to default state.
 This clears any custom words that were added via user_dict.
 Subclasses should override this method to implement backend-specific reset logic.
 
+**Example:**
 
-<h3 id="segmentationwrapper-segment"><code>SegmentationWrapper.segment()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L256" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Each backend extends this method to unload its own dictionary. For example,
+with the n-gram backend:
+
+```python
+from qhchina.preprocessing import create_segmenter
+segmenter = create_segmenter(backend="ngram", user_dict=["云栖镇", "茶农"])
+segmenter.segment("云栖镇的茶农")
+# → ['云栖镇', '的', '茶农']
+segmenter.reset_user_dict()
+segmenter.user_dict is None
+# → True
+segmenter.segment("云栖镇的茶农")
+# → ['云', '栖', '镇', '的', '茶', '农']
+```
+
+
+<h3 id="segmentationwrapper-segment"><code>SegmentationWrapper.segment()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L293" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">segment</span>(<span class="sig-param">text</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -92,3 +137,26 @@ Segment text into tokens based on the selected strategy.
 If strategy is 'document': A single list of tokens
 If strategy is 'line', 'sentence', or 'chunk': A list of lists, where each inner list
 contains tokens for a line, sentence, or chunk respectively
+
+**Example:**
+
+Every backend shares this method. With the Jieba backend, the default
+`strategy="document"` returns one flat token list, while `"sentence"`,
+`"line"` and `"chunk"` return one list per unit:
+
+```python
+from qhchina.preprocessing import create_segmenter
+text = "云栖镇的茶农天不亮就上山了。雾气还没散，采茶的歌声已经从山腰传来。"
+create_segmenter(backend="jieba").segment(text)[:8]
+# → ['云栖镇', '的', '茶农', '天不亮', '就', '上山', '了', '。']
+sentences = create_segmenter(backend="jieba", strategy="sentence").segment(text)
+len(sentences)
+# → 2
+sentences[1]
+# → ['雾气', '还', '没散', '，', '采茶', '的', '歌声', '已经', '从', '山腰', '传来', '。']
+segmenter = create_segmenter(
+    backend="jieba", filters={"stopwords": ["的", "了", "就", "还", "。", "，"]}
+)
+segmenter.segment(text)
+# → ['云栖镇', '茶农', '天不亮', '上山', '雾气', '没散', '采茶', '歌声', '已经', '从', '山腰', '传来']
+```

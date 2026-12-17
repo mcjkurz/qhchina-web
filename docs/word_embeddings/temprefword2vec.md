@@ -39,7 +39,7 @@ There are two ways to train the model:
 
 Interpreting Results:
     `most_similar()` on temporal variants (e.g., "民_宋") might return
-    suboptimal results given that temporal variants are only trained on period-specificsubsets of data.
+    suboptimal results given that temporal variants are only trained on period-specific subsets of data.
     Use `calculate_semantic_change()` instead, which compares similarity shifts
     across periods to reveal genuine semantic drift.
 
@@ -71,49 +71,59 @@ Interpreting Results:
   initialization.
 
 **Example:**
+
+Two invented corpora from the fictional town of 云栖镇, one per period.
+Tea moves from the teahouse into the export trade, boats from sails to
+steam, and the academy from the classics to mathematics:
+
 ```python
-# Using in-memory sentences:
 from qhchina.analytics import TempRefWord2Vec
-
-# Tokenized sentences from 宋史 and 明史 (untagged)
-song_sentences = [["太祖", "建隆", "元年", "正月"], ["民", "安", "其", "业"]]
-ming_sentences = [["太祖", "洪武", "元年", "春"], ["民", "困", "于", "役"]]
-
+qing = [
+    ["茶馆", "里", "说书", "人", "喝", "茶"],
+    ["掌柜", "泡", "茶", "招待", "乡绅"],
+    ["船家", "摇橹", "撑", "船", "过江"],
+    ["船", "扬帆", "运", "米", "到", "码头"],
+    ["秀才", "在", "书院", "读", "经义"],
+    ["先生", "在", "书院", "讲", "经义"],
+    ["洋行", "在", "码头", "收购", "生丝"],
+] * 50
+minguo = [
+    ["洋行", "收购", "茶", "出口"],
+    ["茶厂", "用", "机器", "制", "茶"],
+    ["船", "烧", "煤", "鸣", "汽笛"],
+    ["轮船", "公司", "的", "船", "运", "洋货", "到", "码头"],
+    ["学生", "在", "书院", "学", "算学"],
+    ["先生", "在", "书院", "讲", "算学"],
+    ["茶馆", "里", "说书", "讲", "新闻"],
+] * 50
 model = TempRefWord2Vec(
-    sentences={"宋": song_sentences, "明": ming_sentences},
-    targets=["民", "太祖"],
-    vector_size=100,
-    sg=1
+    sentences={"清末": qing, "民国": minguo},
+    targets=["茶", "船", "书院"],
+    vector_size=20, window=2, min_word_count=1,
+    sample=0, alpha=0.05, epochs=30, seed=42,
 )
-model.train(epochs=5)
-
-# Streaming from text files:
-from qhchina.analytics import TempRefWord2Vec, LineSentenceFile
-
-model = TempRefWord2Vec(
-    sentences={
-        "宋": LineSentenceFile("songshi.txt"),
-        "明": LineSentenceFile("mingshi.txt"),
-    },
-    targets=["民", "太祖"],
-    vector_size=100,
-    sg=1
-)
-model.train(epochs=5)
-
-# Analyze semantic change
-changes = model.calculate_semantic_change("民")
-
-# most_similar on temporal variants is available, however each variant
-# has been only trained on a period-specific subset of data
-model.most_similar("民_宋")
-model.most_similar("民_明")
+loss = model.train()
 ```
+
+Each target gets one variant per period, e.g. `茶_清末` and `茶_民国`:
+
+```python
+round(model.similarity("茶_清末", "茶_民国"), 2)
+# → 0.16
+changes = model.calculate_semantic_change("茶")
+[word for word, _ in changes["清末_to_民国"][:3]]     # moved towards
+# → ['码头', '洋行', '先生']
+[word for word, _ in changes["清末_to_民国"][-3:]]    # moved away from
+# → ['到', '讲', '说书']
+```
+
+For large corpora, pass [`LineSentenceFile`](/docs/helpers/linesentencefile/) objects instead of lists, e.g.
+`{"宋": LineSentenceFile("songshi.txt"), "明": LineSentenceFile("mingshi.txt")}`.
 
 
 ## Methods
 
-<h3 id="temprefword2vec-build_vocab"><code>TempRefWord2Vec.build_vocab()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L450" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="temprefword2vec-build_vocab"><code>TempRefWord2Vec.build_vocab()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L457" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">build_vocab</span>(<span class="sig-param">sentences</span><span class="sig-punct">:</span> <span class="sig-type">Iterable[list[str]] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -126,8 +136,21 @@ in a single pass through the corpora, then adds temporal base words.
 - `sentences`: Ignored. TempRefWord2Vec uses internal corpora instead.
   Accepted for API compatibility with the parent class.
 
+**Example:**
 
-<h3 id="temprefword2vec-calculate_semantic_change"><code>TempRefWord2Vec.calculate_semantic_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L794" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above, `train()` builds the vocabulary
+automatically; call `build_vocab` yourself to inspect it first:
+
+```python
+fresh = TempRefWord2Vec({"清末": qing, "民国": minguo}, targets=["茶"],
+                        min_word_count=1, epochs=1)
+fresh.build_vocab()
+"茶_清末" in fresh.vocab, "茶_民国" in fresh.vocab, "茶" in fresh.vocab
+# → (True, True, True)
+```
+
+
+<h3 id="temprefword2vec-calculate_semantic_change"><code>TempRefWord2Vec.calculate_semantic_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L825" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">calculate_semantic_change</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">filters</span><span class="sig-punct">:</span> <span class="sig-type">dict | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -170,7 +193,7 @@ for transition, word_changes in changes.items():
 ```
 
 
-<h3 id="temprefword2vec-export"><code>TempRefWord2Vec.export()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L1110" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="temprefword2vec-export"><code>TempRefWord2Vec.export()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L1182" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">export</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -184,8 +207,19 @@ Use `save()` and `load()` instead to preserve all model data.
 **Raises:**
 - `NotImplementedError`: Always raised.
 
+**Example:**
 
-<h3 id="temprefword2vec-get_available_targets"><code>TempRefWord2Vec.get_available_targets()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L898" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.export("tempref_vectors.bin")
+# → Traceback (most recent call last):
+#       ...
+#   NotImplementedError: export() is not supported for TempRefWord2Vec. ...
+```
+
+
+<h3 id="temprefword2vec-get_available_targets"><code>TempRefWord2Vec.get_available_targets()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L929" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_available_targets</span>()</code></pre>
 
@@ -194,8 +228,17 @@ Get the list of target words available for semantic change analysis.
 **Returns:**
 List of target words that were specified during model initialization.
 
+**Example:**
 
-<h3 id="temprefword2vec-get_period_vocab_counts"><code>TempRefWord2Vec.get_period_vocab_counts()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L916" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.get_available_targets()
+# → ['茶', '船', '书院']
+```
+
+
+<h3 id="temprefword2vec-get_period_vocab_counts"><code>TempRefWord2Vec.get_period_vocab_counts()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L959" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_period_vocab_counts</span>(<span class="sig-param">period</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
 
@@ -211,8 +254,22 @@ If period is specified: Counter object for that specific period.
 **Raises:**
 - `ValueError`: If the specified period is not found in the model.
 
+**Example:**
 
-<h3 id="temprefword2vec-get_time_labels"><code>TempRefWord2Vec.get_time_labels()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L907" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. Target words are counted under
+their period variant:
+
+```python
+counts = model.get_period_vocab_counts()
+list(counts)
+# → ['清末', '民国']
+qing_counts = model.get_period_vocab_counts("清末")
+qing_counts["茶_清末"], qing_counts["码头"]
+# → (100, 100)
+```
+
+
+<h3 id="temprefword2vec-get_time_labels"><code>TempRefWord2Vec.get_time_labels()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L944" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_time_labels</span>()</code></pre>
 
@@ -221,8 +278,17 @@ Get the list of time period labels used in the model.
 **Returns:**
 List of time period labels that were specified during model initialization.
 
+**Example:**
 
-<h3 id="temprefword2vec-load"><code>TempRefWord2Vec.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L1007" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.get_time_labels()
+# → ['清末', '民国']
+```
+
+
+<h3 id="temprefword2vec-load"><code>TempRefWord2Vec.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L1069" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -243,8 +309,21 @@ restored.
 **Raises:**
 - `ValueError`: If the file doesn't contain TempRefWord2Vec data.
 
+**Example:**
 
-<h3 id="temprefword2vec-load_vectors"><code>TempRefWord2Vec.load_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L1128" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.save("tempref_model.pkl")
+loaded = TempRefWord2Vec.load("tempref_model.pkl")
+loaded.get_time_labels()
+# → ['清末', '民国']
+loaded.similarity("茶_清末", "茶_民国") == model.similarity("茶_清末", "茶_民国")
+# → True
+```
+
+
+<h3 id="temprefword2vec-load_vectors"><code>TempRefWord2Vec.load_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L1208" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load_vectors</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -258,8 +337,18 @@ Use `TempRefWord2Vec.load()` to load a saved TempRefWord2Vec model.
 **Raises:**
 - `NotImplementedError`: Always raised.
 
+**Example:**
 
-<h3 id="temprefword2vec-save"><code>TempRefWord2Vec.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L938" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+```python
+from qhchina.analytics import TempRefWord2Vec
+TempRefWord2Vec.load_vectors("vectors.bin")
+# → Traceback (most recent call last):
+#       ...
+#   NotImplementedError: load_vectors() is not supported for TempRefWord2Vec. ...
+```
+
+
+<h3 id="temprefword2vec-save"><code>TempRefWord2Vec.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L992" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">save</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -276,8 +365,19 @@ Note: The combined corpus is NOT saved to reduce file size.
 **Parameters:**
 - `path` (str): Path to save the model file.
 
+**Example:**
 
-<h3 id="temprefword2vec-train"><code>TempRefWord2Vec.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L734" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.save("tempref_model.pkl")
+loaded = TempRefWord2Vec.load("tempref_model.pkl")
+loaded.get_available_targets()
+# → ['茶', '船', '书院']
+```
+
+
+<h3 id="temprefword2vec-train"><code>TempRefWord2Vec.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L751" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">train</span>(<span class="sig-param">sentences</span><span class="sig-punct">:</span> <span class="sig-type">dict[str, Iterable[list[str]]] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">epochs</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">update_vocab</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">reset_lr</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -300,3 +400,22 @@ from instance attributes set during initialization via `**kwargs`.
 
 **Returns:**
 Final loss value if calculate_loss is True, None otherwise.
+
+**Example:**
+
+Continuing the class example above, train for five more epochs
+(the learning rate is reset to `alpha` first):
+
+```python
+loss = model.train(epochs=5)
+loss > 0
+# → True
+```
+
+A model loaded from disk keeps no corpora, so pass them again:
+
+```python
+model.save("tempref_model.pkl")
+loaded = TempRefWord2Vec.load("tempref_model.pkl")
+loss = loaded.train({"清末": qing, "民国": minguo}, epochs=5)
+```

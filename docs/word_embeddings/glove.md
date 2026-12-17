@@ -109,7 +109,7 @@ model = GloVe.load("glove_model.pkl")
 
 ## Methods
 
-<h3 id="glove-load"><code>GloVe.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L753" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="glove-load"><code>GloVe.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L801" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -118,8 +118,21 @@ Load a previously saved GloVe model from pickle.
 **Raises:**
 - `ValueError`: if `model_type` in the file is not `"glove"`.
 
+**Example:**
 
-<h3 id="glove-save"><code>GloVe.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L708" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above. The AdaGrad state is restored, so a
+loaded model can keep training when given the corpus again:
+
+```python
+model.save("glove_model.pkl")
+loaded = GloVe.load("glove_model.pkl")
+round(loaded.similarity("茶农", "茶商"), 2)
+# → 0.84
+loss = loaded.train(sentences, epochs=5)
+```
+
+
+<h3 id="glove-save"><code>GloVe.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L748" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">save</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -128,12 +141,46 @@ Persist full GloVe state including optimizer accumulators.
 Stores model configuration, vocabulary statistics, trainable parameters,
 and AdaGrad state so training can continue after `load()`.
 
+**Example:**
 
-<h3 id="glove-similarity"><code>GloVe.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L699" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+Continuing the class example above:
+
+```python
+model.save("glove_model.pkl")
+loaded = GloVe.load("glove_model.pkl")
+loaded.similarity("茶农", "茶商") == model.similarity("茶农", "茶商")
+# → True
+```
+
+
+<h3 id="glove-similarity"><code>GloVe.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L717" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">similarity</span>(<span class="sig-param">word1</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">word2</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">cross_space</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
-No documentation provided.
+Calculate cosine similarity between two words.
+
+**Parameters:**
+- `word1`: First word (always from `W`).
+- `word2`: Second word (from `W`, or `W_prime` when `cross_space=True`).
+- `cross_space`: If True, compare `W[word1]` with `W_prime[word2]`.
+
+**Returns:**
+Cosine similarity between the two words (float between -1 and 1).
+
+**Raises:**
+- `KeyError`: If either word is not in the vocabulary.
+
+**Example:**
+
+Continuing the class example above:
+
+```python
+round(model.similarity("茶农", "茶商"), 2)
+# → 0.84
+round(model.similarity("茶农", "新茶", cross_space=True), 2)
+# → 0.95
+```
+
 
 <h3 id="glove-train"><code>GloVe.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L554" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
@@ -161,3 +208,26 @@ Memory behavior:
 
 **Returns:**
 Average epoch loss when `calculate_loss=True`; otherwise `None`.
+
+**Example:**
+
+Continuing the class example above, `train()` returns the average
+loss over the epochs. A model loaded from disk keeps no corpus, so pass
+the sentences again to continue training:
+
+```python
+loss = model.train(sentences, epochs=10)
+loss > 0
+# → True
+```
+
+For corpora too large for an in-memory co-occurrence matrix, use
+`mode="disk"`:
+
+```python
+disk_model = GloVe(sentences, vector_size=20, window=3, min_word_count=1,
+                   epochs=30, seed=1, mode="disk")
+loss = disk_model.train()
+round(disk_model.similarity("茶农", "茶商"), 2)
+# → 0.85
+```
