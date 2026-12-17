@@ -55,6 +55,14 @@ functions:
     anchor: "hanlpsegmenter"
     url: "/docs/preprocessing/hanlpsegmenter/"
     summary: "Segmentation wrapper using HanLP 2.x neural tokenizers."
+  - name: "NgramSegmenter"
+    anchor: "ngramsegmenter"
+    url: "/docs/preprocessing/ngramsegmenter/"
+    summary: "Dictionary-free segmentation into overlapping character n-grams."
+  - name: "NgramSegmenter.reset_user_dict()"
+    anchor: "ngramsegmenter-reset_user_dict"
+    url: "/docs/preprocessing/ngramsegmenter/#ngramsegmenter-reset_user_dict"
+    summary: "Remove all user dictionary words."
   - name: "create_segmenter()"
     anchor: "create-segmenter"
     url: "/docs/preprocessing/create-segmenter/"
@@ -73,7 +81,7 @@ import_from: ['qhchina.preprocessing.segmentation', 'qhchina.preprocessing.norma
 
 # Text Preprocessing
 
-Chinese text lacks explicit word boundaries, making segmentation (tokenization) a necessary first step for most text analysis tasks. The quality of segmentation directly affects downstream analysis, and different segmenters perform better on different text types. The `qhchina.preprocessing` module provides Chinese text segmentation with various backends (spaCy, jieba, pkuseg, BERT) and processing strategies.
+Chinese text lacks explicit word boundaries, making segmentation (tokenization) a necessary first step for most text analysis tasks. The quality of segmentation directly affects downstream analysis, and different segmenters perform better on different text types. The `qhchina.preprocessing` module provides Chinese text segmentation with various backends (spaCy, jieba, pkuseg, HanLP, BERT, LLMs, and dictionary-free n-grams) and processing strategies.
 
 ```python
 from qhchina.preprocessing.segmentation import create_segmenter
@@ -134,6 +142,33 @@ text = "深度学习模型理解复杂语境。量子计算改变加密技术。
 sentences = segmenter.segment(text)
 ```
 
+**N-gram Segmentation**
+
+The `ngram` backend needs no models or dictionaries: it cuts runs of Chinese characters into single characters (the default, `n=1`) or overlapping character n-grams. This is useful for texts that trained segmenters handle poorly, such as Classical Chinese. Words in `user_dict` are kept whole.
+
+```python
+from qhchina.preprocessing.segmentation import create_segmenter
+
+# Single characters (default)
+segmenter = create_segmenter(backend="ngram")
+segmenter.segment("天下大乱")
+# ['天', '下', '大', '乱']
+
+# Overlapping character bigrams
+segmenter = create_segmenter(backend="ngram", n=2)
+segmenter.segment("天下大乱")
+# ['天下', '下大', '大乱']
+
+# Keep names and titles intact
+segmenter = create_segmenter(
+    backend="ngram",
+    strategy="sentence",
+    user_dict=["司马光", "尚书省"],
+)
+segmenter.segment("司马光任尚书省官。")
+# [['司马光', '任', '尚书省', '官', '。']]
+```
+
 **Integration with Analytics**
 
 ```python
@@ -190,6 +225,8 @@ Select a symbol to view full documentation:
 - [`BertSegmenter`](/docs/preprocessing/bertsegmenter/) - Segmentation wrapper for BERT-based Chinese word segmentation.
 - [`LLMSegmenter`](/docs/preprocessing/llmsegmenter/) - Segmentation wrapper using Language Model APIs like OpenAI.
 - [`HanLPSegmenter`](/docs/preprocessing/hanlpsegmenter/) - Segmentation wrapper using HanLP 2.x neural tokenizers.
+- [`NgramSegmenter`](/docs/preprocessing/ngramsegmenter/) - Dictionary-free segmentation into overlapping character n-grams.
+- [`NgramSegmenter.reset_user_dict()`](/docs/preprocessing/ngramsegmenter/#ngramsegmenter-reset_user_dict) - Remove all user dictionary words.
 - [`create_segmenter()`](/docs/preprocessing/create-segmenter/) - Create a segmenter based on the specified backend.
 - [`print_pos_tags()`](/docs/preprocessing/print-pos-tags/) - Print POS (Part-of-Speech) tag documentation for segmentation backends.
 - [`normalize()`](/docs/preprocessing/normalize/) - Normalize Chinese text with specified options.

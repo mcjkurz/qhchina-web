@@ -10,7 +10,7 @@ api_category_permalink: "/docs/preprocessing/"
 
 Part of **Text Preprocessing** (`qhchina.preprocessing.segmentation.PKUSegmenter`).
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L552)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L538)
 
 <pre class="signature"><code><span class="sig-name">PKUSegmenter</span>(<span class="sig-param">model_name</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'default'</span>, <span class="sig-param">pos_tagging</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">**kwargs</span>)</code></pre>
 
@@ -48,7 +48,7 @@ model = PKUSegmenter()
 
 <h3 id="pkusegmenter-reset_user_dict"><code>PKUSegmenter.reset_user_dict()</code></h3>
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L630)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L616)
 
 <pre class="signature"><code><span class="sig-name">reset_user_dict</span>()</code></pre>
 

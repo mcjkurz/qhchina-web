@@ -10,7 +10,7 @@ api_category_permalink: "/docs/helpers/"
 
 Part of **Helper Utilities** (`qhchina.helpers.texts.iter_batches`).
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/helpers/texts.py#L89)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/helpers/texts.py#L91)
 
 <pre class="signature"><code><span class="sig-name">iter_batches</span>(
     <span class="sig-param">texts</span><span class="sig-punct">:</span> <span class="sig-type">Iterable[list[str]]</span>,

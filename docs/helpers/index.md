@@ -59,6 +59,10 @@ functions:
     anchor: "split-into-chunks"
     url: "/docs/helpers/split-into-chunks/"
     summary: "Splits text or a list of tokens into chunks with optional overlap between consecutive chunks."
+  - name: "split_into_sentences()"
+    anchor: "split-into-sentences"
+    url: "/docs/helpers/split-into-sentences/"
+    summary: "Split text into sentences at sentence-ending punctuation."
   - name: "get_stopword_languages()"
     anchor: "get-stopword-languages"
     url: "/docs/helpers/get-stopword-languages/"
@@ -175,6 +179,21 @@ stopwords = load_stopwords('zh_sim')
 chunks = split_into_chunks(text, chunk_size=1000, overlap=0.1)
 ```
 
+**Splitting Text into Sentences**
+
+```python
+from qhchina.helpers import split_into_sentences
+
+text = "他说：「好。」然后走了。天黑了"
+sentences = split_into_sentences(text)
+# ['他说：「好。」', '然后走了。', '天黑了']
+
+# Closing quotes and brackets stay with the sentence they close.
+# To split at clause level, add more punctuation to the pattern:
+clauses = split_into_sentences("天下大乱；民不聊生。", sentence_end_pattern=r"([。！？；]+)")
+# ['天下大乱；', '民不聊生。']
+```
+
 
 ---
 
@@ -200,6 +219,7 @@ Select a symbol to view full documentation:
 - [`load_texts()`](/docs/helpers/load-texts/) - Loads text from multiple files.
 - [`load_stopwords()`](/docs/helpers/load-stopwords/) - Load stopwords from a file for the specified language.
 - [`split_into_chunks()`](/docs/helpers/split-into-chunks/) - Splits text or a list of tokens into chunks with optional overlap between consecutive chunks.
+- [`split_into_sentences()`](/docs/helpers/split-into-sentences/) - Split text into sentences at sentence-ending punctuation.
 - [`get_stopword_languages()`](/docs/helpers/get-stopword-languages/) - Get all available stopword language codes.
 - [`detect_encoding()`](/docs/helpers/detect-encoding/) - Detects the encoding of a file.
 - [`download_corpus()`](/docs/helpers/download-corpus/) - Download a corpus folder from the qhchina-data GitHub repository.

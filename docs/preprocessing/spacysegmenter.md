@@ -10,7 +10,7 @@ api_category_permalink: "/docs/preprocessing/"
 
 Part of **Text Preprocessing** (`qhchina.preprocessing.segmentation.SpacySegmenter`).
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L359)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L345)
 
 <pre class="signature"><code><span class="sig-name">SpacySegmenter</span>(
     <span class="sig-param">model_name</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'zh_core_web_sm'</span>,
@@ -48,7 +48,7 @@ model = SpacySegmenter()
 
 <h3 id="spacysegmenter-reset_user_dict"><code>SpacySegmenter.reset_user_dict()</code></h3>
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L443)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L429)
 
 <pre class="signature"><code><span class="sig-name">reset_user_dict</span>()</code></pre>
 

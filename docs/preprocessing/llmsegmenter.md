@@ -10,7 +10,7 @@ api_category_permalink: "/docs/preprocessing/"
 
 Part of **Text Preprocessing** (`qhchina.preprocessing.segmentation.LLMSegmenter`).
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L1203)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L1189)
 
 <pre class="signature"><code><span class="sig-name">LLMSegmenter</span>(
     <span class="sig-param">api_key</span><span class="sig-punct">:</span> <span class="sig-type">str</span>,

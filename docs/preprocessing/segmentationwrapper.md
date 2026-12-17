@@ -10,7 +10,7 @@ api_category_permalink: "/docs/preprocessing/"
 
 Part of **Text Preprocessing** (`qhchina.preprocessing.segmentation.SegmentationWrapper`).
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L32)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L33)
 
 <pre class="signature"><code><span class="sig-name">SegmentationWrapper</span>(
     <span class="sig-param">strategy</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'document'</span>,
@@ -39,7 +39,9 @@ Base segmentation wrapper class that can be extended for different segmentation 
   - list[Tuple]: List of tuples like (word, freq, pos) or (word, freq)
   - dict[str, str]: Dictionary mapping words to POS tags (e.g., {'word': 'n'})
 - `sentence_end_pattern`: Regular expression pattern for sentence endings (default: 
-  Chinese and English punctuation).
+  Chinese and English punctuation). Used by the 'sentence' strategy, which
+  splits with `qhchina.helpers.split_into_sentences` (closing quotation
+  marks and brackets stay with the sentence they close).
 
 
 **Example:**
@@ -53,7 +55,7 @@ model = SegmentationWrapper()
 
 <h3 id="segmentationwrapper-close"><code>SegmentationWrapper.close()</code></h3>
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L211)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L214)
 
 <pre class="signature"><code><span class="sig-name">close</span>()</code></pre>
 
@@ -70,7 +72,7 @@ result = instance.close()
 
 <h3 id="segmentationwrapper-reset_user_dict"><code>SegmentationWrapper.reset_user_dict()</code></h3>
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L215)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L218)
 
 <pre class="signature"><code><span class="sig-name">reset_user_dict</span>()</code></pre>
 
@@ -90,7 +92,7 @@ result = instance.reset_user_dict()
 
 <h3 id="segmentationwrapper-segment"><code>SegmentationWrapper.segment()</code></h3>
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L238)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L241)
 
 <pre class="signature"><code><span class="sig-name">segment</span>(<span class="sig-param">text</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 

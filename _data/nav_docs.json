@@ -87,6 +87,18 @@
         "summary": "Segmentation wrapper using HanLP 2.x neural tokenizers."
       },
       {
+        "name": "NgramSegmenter",
+        "anchor": "ngramsegmenter",
+        "url": "/docs/preprocessing/ngramsegmenter/",
+        "summary": "Dictionary-free segmentation into overlapping character n-grams."
+      },
+      {
+        "name": "NgramSegmenter.reset_user_dict()",
+        "anchor": "ngramsegmenter-reset_user_dict",
+        "url": "/docs/preprocessing/ngramsegmenter/#ngramsegmenter-reset_user_dict",
+        "summary": "Remove all user dictionary words."
+      },
+      {
         "name": "create_segmenter()",
         "anchor": "create-segmenter",
         "url": "/docs/preprocessing/create-segmenter/",
@@ -795,6 +807,12 @@
         "summary": "Generate a Keywords in Context (KWIC) concordance for target words."
       },
       {
+        "name": "ngram_frequencies()",
+        "anchor": "ngram-frequencies",
+        "url": "/docs/collocations/ngram-frequencies/",
+        "summary": "Count the n-grams (sequences of n consecutive tokens) in a corpus."
+      },
+      {
         "name": "compare_collocates()",
         "anchor": "compare-collocates",
         "url": "/docs/collocations/compare-collocates/",
@@ -901,6 +919,12 @@
         "anchor": "split-into-chunks",
         "url": "/docs/helpers/split-into-chunks/",
         "summary": "Splits text or a list of tokens into chunks with optional overlap between consecutive chunks."
+      },
+      {
+        "name": "split_into_sentences()",
+        "anchor": "split-into-sentences",
+        "url": "/docs/helpers/split-into-sentences/",
+        "summary": "Split text into sentences at sentence-ending punctuation."
       },
       {
         "name": "get_stopword_languages()",

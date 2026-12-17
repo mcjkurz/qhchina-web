@@ -10,7 +10,7 @@ api_category_permalink: "/docs/preprocessing/"
 
 Part of **Text Preprocessing** (`qhchina.preprocessing.segmentation.JiebaSegmenter`).
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L738)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L724)
 
 <pre class="signature"><code><span class="sig-name">JiebaSegmenter</span>(<span class="sig-param">pos_tagging</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">**kwargs</span>)</code></pre>
 
@@ -33,7 +33,7 @@ model = JiebaSegmenter()
 
 <h3 id="jiebasegmenter-reset_user_dict"><code>JiebaSegmenter.reset_user_dict()</code></h3>
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L786)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L772)
 
 <pre class="signature"><code><span class="sig-name">reset_user_dict</span>()</code></pre>
 

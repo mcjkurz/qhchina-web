@@ -10,7 +10,7 @@ api_category_permalink: "/docs/preprocessing/"
 
 Part of **Text Preprocessing** (`qhchina.preprocessing.segmentation.create_segmenter`).
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L1639)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L1772)
 
 <pre class="signature"><code><span class="sig-name">create_segmenter</span>(
     <span class="sig-param">backend</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'spacy'</span>,
@@ -24,7 +24,7 @@ Part of **Text Preprocessing** (`qhchina.preprocessing.segmentation.create_segme
 Create a segmenter based on the specified backend.
 
 **Parameters:**
-- `backend`: The segmentation backend to use ('spacy', 'pkuseg', 'jieba', 'bert', 'llm', 'hanlp')
+- `backend`: The segmentation backend to use ('spacy', 'pkuseg', 'jieba', 'bert', 'llm', 'hanlp', 'ngram')
 - `strategy`: Strategy to process texts ['line', 'sentence', 'chunk', 'document']
 - `chunk_size`: Size of chunks when using 'chunk' strategy
 - `chunk_overlap`: Fraction of overlap between consecutive chunks (0.0 to <1.0).
@@ -43,6 +43,7 @@ Create a segmenter based on the specified backend.
       - excluded_pos: Set of POS tags to exclude (for backends that support POS tagging)
   - retry_patience: (LLM backend only) Number of retry attempts for API calls (default 1)
   - timeout: (LLM backend only) Timeout in seconds for API calls (default 60.0)
+  - n: (n-gram backend only) Length of the character n-grams (default 1)
   - Other backend-specific arguments
 
 **Returns:**

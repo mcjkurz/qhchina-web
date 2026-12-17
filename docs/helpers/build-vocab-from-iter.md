@@ -10,7 +10,7 @@ api_category_permalink: "/docs/helpers/"
 
 Part of **Helper Utilities** (`qhchina.helpers.texts.build_vocab_from_iter`).
 
-[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/helpers/texts.py#L139)
+[View source](https://github.com/mcjkurz/qhchina/blob/main/qhchina/helpers/texts.py#L141)
 
 <pre class="signature"><code><span class="sig-name">build_vocab_from_iter</span>(
     <span class="sig-param">texts</span><span class="sig-punct">:</span> <span class="sig-type">Iterable[list[str]]</span>,

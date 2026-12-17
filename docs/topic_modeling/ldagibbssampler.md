@@ -698,7 +698,8 @@ Documents are automatically colored by dominant topic, or by k-means clusters if
   For t-SNE: perplexity, learning_rate, max_iter, etc.
   For UMAP: n_neighbors, min_dist, metric, etc.
   For PCA: whiten, svd_solver, tol, etc.
-  For MDS: metric, max_iter, eps, etc.
+  For MDS: n_init, max_iter, eps, etc. (any parameter of the installed
+  scikit-learn version's MDS)
 
 **Returns:**
 2D coordinates array of shape (n_docs, 2) if format='static', None if format='html'

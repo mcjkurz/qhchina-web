@@ -43,6 +43,10 @@ functions:
     anchor: "kwic"
     url: "/docs/collocations/kwic/"
     summary: "Generate a Keywords in Context (KWIC) concordance for target words."
+  - name: "ngram_frequencies()"
+    anchor: "ngram-frequencies"
+    url: "/docs/collocations/ngram-frequencies/"
+    summary: "Count the n-grams (sequences of n consecutive tokens) in a corpus."
   - name: "compare_collocates()"
     anchor: "compare-collocates"
     url: "/docs/collocations/compare-collocates/"
@@ -176,6 +180,35 @@ count = matrix["经济", "发展"]
 df = matrix.to_dataframe()
 ```
 
+**N-gram Frequency Lists**
+
+```python
+from qhchina.analytics.collocations import ngram_frequencies
+from qhchina.helpers import load_stopwords
+
+sentences = [
+    ["天", "下", "大", "乱"],
+    ["天", "下", "为", "公"],
+]
+
+# Most frequent bigrams (n-grams never cross sentence boundaries)
+bigrams = ngram_frequencies(sentences, n=2)
+print(bigrams[["ngram", "frequency", "relative_frequency"]].head())
+
+# Unigrams and bigrams together in one list
+uni_and_bigrams = ngram_frequencies(sentences, n=(1, 2))
+
+# Word n-grams joined with spaces, at least 5 occurrences, no stopwords
+trigrams = ngram_frequencies(
+    segmented_sentences,
+    n=3,
+    separator=" ",
+    min_count=5,
+    stopwords=load_stopwords("zh_sim"),
+    max_results=100,
+)
+```
+
 ---
 
 ## API Reference
@@ -196,6 +229,7 @@ Select a symbol to view full documentation:
 - [`cooc_matrix()`](/docs/collocations/cooc-matrix/) - Calculate a co-occurrence matrix from a corpus of documents.
 - [`plot_collocates()`](/docs/collocations/plot-collocates/) - Visualize collocation results as a 2D scatter plot.
 - [`kwic()`](/docs/collocations/kwic/) - Generate a Keywords in Context (KWIC) concordance for target words.
+- [`ngram_frequencies()`](/docs/collocations/ngram-frequencies/) - Count the n-grams (sequences of n consecutive tokens) in a corpus.
 - [`compare_collocates()`](/docs/collocations/compare-collocates/) - Compare collocates of target words between two corpora.
 
 <!-- API-END -->
