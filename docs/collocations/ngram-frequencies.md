@@ -25,10 +25,10 @@ Part of **Collocation Analysis** (`qhchina.analytics.collocations.ngram_frequenc
 Count the n-grams (sequences of n consecutive tokens) in a corpus.
 
 Produces a frequency list of word n-grams, also known as lexical bundles
-or clusters, sorted from most to least frequent. N-grams are counted
-within sentences and never cross sentence boundaries. With `n=1` this
-is an ordinary word frequency list; with a range such as `n=(1, 3)`,
-n-grams of all lengths in the range are listed together.
+or clusters, sorted from most to least frequent (ties in alphabetical
+order). N-grams are counted within sentences and never cross sentence
+boundaries. With `n=1` this is an ordinary word frequency list; with a
+range such as `n=(1, 3)`, n-grams of all lengths are listed together.
 
 **Parameters:**
 - `sentences` (Iterable[list[str]]): Iterable of tokenized sentences.
@@ -48,19 +48,17 @@ n-grams of all lengths in the range are listed together.
   - `"list"`: return a `list[dict]`.
 
 **Returns:**
-pd.DataFrame or list[dict] with columns/keys, sorted by descending
-frequency (ties in alphabetical order):
+pd.DataFrame or list[dict] with columns/keys:
 
-    - **ngram** (str): The n-gram joined by `separator`.
-    - **tokens** (list[str]): The n-gram as a token list.
-    - **frequency** (int): Number of occurrences.
-    - **relative_frequency** (float): Frequency divided by the total
-      number of n-grams of the same length in the corpus (counted
-      before `min_count` and `stopwords` are applied).
+- **ngram** (str): The n-gram joined by `separator`.
+- **tokens** (list[str]): The n-gram as a token list.
+- **frequency** (int): Number of occurrences.
+- **relative_frequency** (float): Frequency divided by the total
+  number of n-grams of the same length in the corpus (counted
+  before `min_count` and `stopwords` are applied).
 
 **Raises:**
-- `ValueError`: If `n` is not a positive integer or a valid range, or
-`return_type` is invalid.
+- `ValueError`: If `n` or `return_type` is invalid.
 - `TypeError`: If `sentences` contains strings instead of token lists.
 
 **Example:**
