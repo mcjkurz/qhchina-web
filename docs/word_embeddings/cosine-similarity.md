@@ -21,11 +21,24 @@ If v1 and v2 are single vectors, computes similarity between them.
 If either is a matrix of vectors, uses sklearn's implementation.
 Returns 0.0 if either vector has zero norm.
 
-
 **Example:**
-```python
-import numpy as np
-from qhchina.analytics._vector_ops import cosine_similarity
 
-result = cosine_similarity(v1=np.array([0.8, 0.1, 0.3]), v2=np.array([0.8, 0.1, 0.3]))
+```python
+from qhchina.analytics.vectors import cosine_similarity
+mountain = [0.9, 0.1, 0.3]   # toy word vectors
+peak = [0.8, 0.2, 0.4]
+tea = [0.1, 0.9, 0.2]
+round(cosine_similarity(mountain, peak), 3)
+# → 0.984
+round(cosine_similarity(mountain, tea), 3)
+# → 0.271
+```
+
+Two matrices give all pairwise similarities (rows of the first
+against rows of the second):
+
+```python
+cosine_similarity([mountain, tea], [peak, tea]).round(3)
+# → array([[0.984, 0.271],
+#          [0.4  , 1.   ]])
 ```

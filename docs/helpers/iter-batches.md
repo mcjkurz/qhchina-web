@@ -29,10 +29,17 @@ Texts longer than *max_length* are truncated; empty texts are skipped.
 **Returns:**
 (list[list[str]]) Batches where total tokens <= *batch_words*.
 
-
 **Example:**
-```python
-from qhchina.helpers.texts import iter_batches
 
-result = iter_batches(texts=['宋代经济发展迅速。', '明代税制多有改革。'])
+```python
+from qhchina.helpers import iter_batches
+poems = [
+    ["春", "风", "又", "绿"],
+    ["江", "南", "岸"],
+    ["明", "月", "何", "时", "照", "我", "还"],
+]
+for batch in iter_batches(poems, batch_words=7):
+    print(batch)
+# → [['春', '风', '又', '绿'], ['江', '南', '岸']]
+#   [['明', '月', '何', '时', '照', '我', '还']]
 ```

@@ -37,25 +37,19 @@ Internally stores data as a scipy sparse CSR matrix for memory efficiency.
 - `nnz` (int): Number of non-zero entries.
 
 **Example:**
+
 ```python
 matrix = cooc_matrix(documents, horizon=5)
 matrix["fox", "dog"]
-42
+# → 42
 matrix["fox"]                          # 1D row vector
-array([0, 0, 10, 8, 42, ...])
+# → array([0, 0, 10, 8, 42, ...])
 matrix[["fox", "dog"]]                 # 2D submatrix
-array([[0, 0, 10, ...], [0, 3, 0, ...]])
+# → array([[0, 0, 10, ...], [0, 3, 0, ...]])
 df = matrix.to_dataframe()
 arr = matrix.to_dense()
 ```
 
-
-**Example:**
-```python
-from qhchina.analytics.collocations import CoocMatrix
-
-model = CoocMatrix(matrix='示例', vocab_list=['人民', '经济'], word_to_index=1)
-```
 
 ## Methods
 
@@ -74,14 +68,6 @@ Get a co-occurrence count with a default value for missing pairs.
 Co-occurrence count, or default if not found.
 
 
-**Example:**
-```python
-from qhchina.analytics.collocations import CoocMatrix
-
-instance = CoocMatrix(matrix='示例', vocab_list=['人民', '经济'], word_to_index=1)
-result = instance.get(row_key='示例', col_key='示例')
-```
-
 <h3 id="coocmatrix-sum"><code>CoocMatrix.sum()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L245" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">sum</span>(<span class="sig-param">axis</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
@@ -98,14 +84,6 @@ Sum co-occurrence counts along an axis.
 int for total sum, or 1-D numpy array of shape `(V,)`.
 
 
-**Example:**
-```python
-from qhchina.analytics.collocations import CoocMatrix
-
-instance = CoocMatrix(matrix='示例', vocab_list=['人民', '经济'], word_to_index=1)
-result = instance.sum()
-```
-
 <h3 id="coocmatrix-to_dataframe"><code>CoocMatrix.to_dataframe()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L200" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">to_dataframe</span>()</code></pre>
@@ -117,14 +95,6 @@ Warning: This may use significant memory for large vocabularies.
 **Returns:**
 DataFrame with vocabulary words as both index and columns.
 
-
-**Example:**
-```python
-from qhchina.analytics.collocations import CoocMatrix
-
-instance = CoocMatrix(matrix='示例', vocab_list=['人民', '经济'], word_to_index=1)
-result = instance.to_dataframe()
-```
 
 <h3 id="coocmatrix-to_dense"><code>CoocMatrix.to_dense()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L189" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
@@ -138,14 +108,6 @@ Warning: This may use significant memory for large vocabularies.
 2D numpy array of shape (vocab_size, vocab_size).
 
 
-**Example:**
-```python
-from qhchina.analytics.collocations import CoocMatrix
-
-instance = CoocMatrix(matrix='示例', vocab_list=['人民', '经济'], word_to_index=1)
-result = instance.to_dense()
-```
-
 <h3 id="coocmatrix-to_ppmi"><code>CoocMatrix.to_ppmi()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/collocations.py#L265" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">to_ppmi</span>(<span class="sig-param">alpha</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">0.75</span>)</code></pre>
@@ -154,8 +116,7 @@ Convert raw counts to Positive Pointwise Mutual Information.
 
 Returns a new CoocMatrix where each entry is:
 
-.. math::
-    \text{PPMI}(w, c) = \max\bigl(0,\; \log_2 \frac{P(w,c)}{P(w)\,P_\alpha(c)}\bigr)
+$$\text{PPMI}(w, c) = \max\bigl(0,\; \log_2 \frac{P(w,c)}{P(w)\,P_\alpha(c)}\bigr)$$
 
 Context distribution smoothing raises context (column) frequencies
 to the power of `alpha` before computing PMI, which down-weights
@@ -167,12 +128,3 @@ frequent contexts (Levy et al., 2015).
 
 **Returns:**
 New CoocMatrix with PPMI float64 values (sparse).
-
-
-**Example:**
-```python
-from qhchina.analytics.collocations import CoocMatrix
-
-instance = CoocMatrix(matrix='示例', vocab_list=['人民', '经济'], word_to_index=1)
-result = instance.to_ppmi()
-```

@@ -81,16 +81,41 @@ pd.DataFrame or list[dict] with columns/keys:
 - **passage_b** (str): Matched text from document B.
 
 **Example:**
+
+Three invented descriptions of the same spring: a county gazetteer, a
+provincial gazetteer that copied from it with small changes, and a
+travel diary that only paraphrases:
+
 ```python
-Character-level comparison of raw strings:
-
 from qhchina.analytics import find_shared_sequences
-docs = [list("天地玄黄宇宙洪荒"), list("天地玄黄宇宙日月盈昃")]
-find_shared_sequences(docs, n=3, min_length=5)
+county = "云栖镇在县北六十里四面皆山镇北有山曰青崖其上多松其下有泉泉水清冽可以烹茶乡人谓之玉泉"
+province = "青崖山在府城东北其上多松其下有泉泉水清冽可以烹茶土人谓之玉泉相传其水能愈目疾"
+travel = "余游云栖访玉泉泉在青崖下水甚清冽汲以烹茶味极甘"
+docs = [list(county), list(province), list(travel)]
+matches = find_shared_sequences(docs, n=4, min_length=8)
+matches[["doc_a", "doc_b", "similarity"]].round(3)
+# →    doc_a  doc_b  similarity
+#   0      0      1       0.954
+print(matches.loc[0, "passage_a"])
+# → 其上多松其下有泉泉水清冽可以烹茶乡人谓之玉泉
+print(matches.loc[0, "passage_b"])
+# → 其上多松其下有泉泉水清冽可以烹茶土人谓之玉泉
+```
 
-Pre-tokenized documents:
+The borrowed passage is found despite the changed word (乡人 → 土人); the
+paraphrase in the travel diary is not. Require exact copies only:
 
+```python
+find_shared_sequences(docs, n=4, min_length=8, min_similarity=1.0).empty
+# → True
+```
+
+Tokenized documents work the same way, with words instead of characters:
+
+```python
 docs = [["天地", "玄黄", "宇宙", "洪荒", "日月", "盈昃"],
         ["天地", "玄黄", "宇宙", "洪荒", "寒来", "暑往"]]
-find_shared_sequences(docs, n=2, min_length=3)
+find_shared_sequences(docs, n=2, min_length=3)[["length", "passage_a"]]
+# →    length passage_a
+#   0       4  天地玄黄宇宙洪荒
 ```

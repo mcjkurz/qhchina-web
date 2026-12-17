@@ -43,7 +43,7 @@ encourages embeddings in adjacent time slices to stay close:
 $$\mathcal{L} = \mathcal{L}_{\text{SG}} + \lambda \sum_{t=1}^{T-1} \| U^{(t)} - U^{(t-1)} \|_F^2$$
 
 where $\mathcal{L}_{\text{SG}}$ is the skip-gram negative sampling
-objective, $\lambda$ is `temporal_lambda`, and $\| \cdot \|_F$
+objective, $\lambda$ is `temporal_lambda`, and $\lVert \cdot \rVert_F$
 is the Frobenius norm.  When `temporal_reg_V=True`, the same penalty
 is applied to the context matrix $V$.  Regularization is applied once
 per unique (word, time) pair per batch to avoid frequency-dependent
@@ -119,14 +119,6 @@ respecting the sampling strategy to match training data distribution.
   Accepted for API compatibility with the parent class.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.build_vocab()
-```
-
 <h3 id="dynamicword2vec-calculate_semantic_change"><code>DynamicWord2Vec.calculate_semantic_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L905" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">calculate_semantic_change</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">filters</span><span class="sig-punct">:</span> <span class="sig-type">dict | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
@@ -188,14 +180,6 @@ the word's embedding at time i and time i+1.
 - `KeyError`: If word is not in vocabulary.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.calculate_temporal_drift(word='人民')
-```
-
 <h3 id="dynamicword2vec-export"><code>DynamicWord2Vec.export()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1183" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">export</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
@@ -210,14 +194,6 @@ Use `save()` and `load()` instead to preserve all model data.
 **Raises:**
 - `NotImplementedError`: Always raised.
 
-
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.export(path='example_output.bin')
-```
 
 <h3 id="dynamicword2vec-get_all_time_vectors"><code>DynamicWord2Vec.get_all_time_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L797" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
@@ -237,14 +213,6 @@ at each time slice.
 - `KeyError`: If word is not in vocabulary.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.get_all_time_vectors(word='人民')
-```
-
 <h3 id="dynamicword2vec-get_time_labels"><code>DynamicWord2Vec.get_time_labels()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1017" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_time_labels</span>()</code></pre>
@@ -254,14 +222,6 @@ Get the list of time period labels.
 **Returns:**
 List of time period labels in temporal order.
 
-
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.get_time_labels()
-```
 
 <h3 id="dynamicword2vec-get_vector"><code>DynamicWord2Vec.get_vector()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L726" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
@@ -281,14 +241,6 @@ Word vector as numpy array of shape (vector_size,).
 - `KeyError`: If word is not in vocabulary or time_label is invalid.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.get_vector(word='人民', time_label='宋')
-```
-
 <h3 id="dynamicword2vec-load"><code>DynamicWord2Vec.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1086" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
@@ -305,14 +257,6 @@ Loaded DynamicWord2Vec model.
 - `ValueError`: If the file doesn't contain DynamicWord2Vec data.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.load(path='example_output.bin')
-```
-
 <h3 id="dynamicword2vec-load_vectors"><code>DynamicWord2Vec.load_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1201" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load_vectors</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
@@ -327,14 +271,6 @@ Use `DynamicWord2Vec.load()` to load a saved DynamicWord2Vec model.
 **Raises:**
 - `NotImplementedError`: Always raised.
 
-
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.load_vectors(path='example_output.bin')
-```
 
 <h3 id="dynamicword2vec-most_similar"><code>DynamicWord2Vec.most_similar()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L825" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
@@ -356,14 +292,6 @@ List of (word, similarity) tuples sorted by descending similarity.
 - `KeyError`: If word is not in vocabulary or time_label is invalid.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.most_similar(word='人民', time_label='宋')
-```
-
 <h3 id="dynamicword2vec-save"><code>DynamicWord2Vec.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L1026" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">save</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
@@ -376,28 +304,12 @@ Saves all temporal embeddings, labels, and configuration parameters.
 - `path`: Path to save the model.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.save(path='example_output.bin')
-```
-
 <h3 id="dynamicword2vec-similarity"><code>DynamicWord2Vec.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L773" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">similarity</span>(<span class="sig-param">word1</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">word2</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">time_label</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">cross_space</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
 Calculate similarity within one explicitly selected time slice.
 
-
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.similarity(word1='人民', word2='百姓', time_label='宋')
-```
 
 <h3 id="dynamicword2vec-train"><code>DynamicWord2Vec.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L549" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
@@ -417,12 +329,3 @@ Dispatches to joint or sequential training based on `training_mode`.
 
 **Returns:**
 Final loss value if calculate_loss is True, None otherwise.
-
-
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.dynamic import DynamicWord2Vec
-
-instance = DynamicWord2Vec(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-result = instance.train()
-```

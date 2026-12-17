@@ -41,32 +41,35 @@ Base segmentation wrapper class that can be extended for different segmentation 
   splits with `qhchina.helpers.split_into_sentences` (closing quotation
   marks and brackets stay with the sentence they close).
 
-
 **Example:**
-```python
-from qhchina.preprocessing.segmentation import SegmentationWrapper
 
-model = SegmentationWrapper()
+Most users create segmenters with [`create_segmenter`](/docs/preprocessing/create-segmenter/). To add your own
+backend, subclass [`SegmentationWrapper`](/docs/preprocessing/segmentationwrapper/) and implement `_process_all_texts`;
+strategies (line, sentence, chunk, document) then work automatically:
+
+```python
+from qhchina.preprocessing import SegmentationWrapper
+class WhitespaceSegmenter(SegmentationWrapper):
+    # Splits text that is already separated by spaces
+    def _process_all_texts(self, texts):
+        stopwords = self.filters["stopwords"]
+        return [[w for w in text.split() if w not in stopwords] for text in texts]
+segmenter = WhitespaceSegmenter(strategy="line", filters={"stopwords": {"之"}})
+segmenter.segment("青崖 之 下 有 废寺\n画师 不 言 姓名")
+# → [['青崖', '下', '有', '废寺'], ['画师', '不', '言', '姓名']]
 ```
+
 
 ## Methods
 
-<h3 id="segmentationwrapper-close"><code>SegmentationWrapper.close()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L214" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="segmentationwrapper-close"><code>SegmentationWrapper.close()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L229" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">close</span>()</code></pre>
 
 Clean up resources. Call this when done with the segmenter.
 
 
-**Example:**
-```python
-from qhchina.preprocessing.segmentation import SegmentationWrapper
-
-instance = SegmentationWrapper()
-result = instance.close()
-```
-
-<h3 id="segmentationwrapper-reset_user_dict"><code>SegmentationWrapper.reset_user_dict()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L218" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="segmentationwrapper-reset_user_dict"><code>SegmentationWrapper.reset_user_dict()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L233" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">reset_user_dict</span>()</code></pre>
 
@@ -76,15 +79,7 @@ This clears any custom words that were added via user_dict.
 Subclasses should override this method to implement backend-specific reset logic.
 
 
-**Example:**
-```python
-from qhchina.preprocessing.segmentation import SegmentationWrapper
-
-instance = SegmentationWrapper()
-result = instance.reset_user_dict()
-```
-
-<h3 id="segmentationwrapper-segment"><code>SegmentationWrapper.segment()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L241" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="segmentationwrapper-segment"><code>SegmentationWrapper.segment()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/preprocessing/segmentation.py#L256" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">segment</span>(<span class="sig-param">text</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -97,12 +92,3 @@ Segment text into tokens based on the selected strategy.
 If strategy is 'document': A single list of tokens
 If strategy is 'line', 'sentence', or 'chunk': A list of lists, where each inner list
 contains tokens for a line, sentence, or chunk respectively
-
-
-**Example:**
-```python
-from qhchina.preprocessing.segmentation import SegmentationWrapper
-
-instance = SegmentationWrapper()
-result = instance.segment(text='宋代商税制度逐渐完善，市镇贸易持续繁荣。')
-```

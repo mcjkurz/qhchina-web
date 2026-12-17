@@ -110,14 +110,6 @@ Build vocabulary from sentences.
 - `ValueError`: If sentences is empty or contains no words.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.base import Word2Vec
-
-instance = Word2Vec()
-result = instance.build_vocab(sentences=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-```
-
 <h3 id="word2vec-export"><code>Word2Vec.export()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1347" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">export</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'word2vec'</span>, <span class="sig-param">binary</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
@@ -175,14 +167,6 @@ Word vector as numpy array of shape (vector_size,).
 - `KeyError`: If word is not in vocabulary.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.base import Word2Vec
-
-instance = Word2Vec()
-result = instance.get_vector(word='人民')
-```
-
 <h3 id="word2vec-load"><code>Word2Vec.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1439" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
@@ -195,14 +179,6 @@ Load a model from a file.
 **Returns:**
 Loaded Word2Vec model.
 
-
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.base import Word2Vec
-
-instance = Word2Vec()
-result = instance.load(path='example_output.bin')
-```
 
 <h3 id="word2vec-load_vectors"><code>Word2Vec.load_vectors()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1486" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
@@ -306,14 +282,6 @@ needed during training, not inference.
 - `path`: Path to save the model.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.base import Word2Vec
-
-instance = Word2Vec()
-result = instance.save(path='example_output.bin')
-```
-
 <h3 id="word2vec-similarity"><code>Word2Vec.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L1279" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">similarity</span>(<span class="sig-param">word1</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">word2</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">cross_space</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
@@ -332,14 +300,6 @@ Cosine similarity between the two words (float between -1 and 1).
 **Raises:**
 - `KeyError`: If either word is not in the vocabulary.
 
-
-**Example:**
-```python
-from qhchina.analytics.embeddings.word2vec.base import Word2Vec
-
-instance = Word2Vec()
-result = instance.similarity(word1='人民', word2='百姓')
-```
 
 <h3 id="word2vec-train"><code>Word2Vec.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/base.py#L913" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 

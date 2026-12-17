@@ -28,28 +28,37 @@ Normalized text.
 - `ValueError`: If an invalid option value is provided.
 
 **Example:**
-```python
+
 Basic Unicode normalization:
 
+```python
 normalize(text, {'unicode': 'NFC'})
+```
 
 Convert to simplified Chinese:
 
+```python
 normalize("軟體開發", {'conversion': 't2s'})
-'软件开发'
+# → '软件开发'
+```
 
 Full-width punctuation:
 
+```python
 normalize("Hello, world!", {'punctuation': 'full'})
-'Hello，world！'
+# → 'Hello，world！'
+```
 
 Smart quotes to corner brackets:
 
+```python
 normalize('他说"你好"', {'quotes': 'corner'})
-'他说「你好」'
+# → '他说「你好」'
+```
 
 Combined options:
 
+```python
 normalize(text, {
     'conversion': 't2s',
     'unicode': 'NFC',

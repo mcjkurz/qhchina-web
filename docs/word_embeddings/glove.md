@@ -82,17 +82,34 @@ Two co-occurrence backends are available:
   either `(W + W_tilde) / 2` (default) or `W` only when
   `combine_vectors=False`.
 
-
 **Example:**
-```python
-from qhchina.analytics.embeddings.glove.base import GloVe
 
-model = GloVe()
+A toy corpus where people in the same trade (tea, river, academy)
+appear in similar contexts. Real corpora need far more text:
+
+```python
+from qhchina.analytics import GloVe
+sentences = [
+    ["茶农", "上山", "采", "新茶"], ["茶商", "下山", "买", "新茶"],
+    ["船夫", "过河", "运", "粮食"], ["渔夫", "过河", "运", "鲜鱼"],
+    ["学生", "进", "书院", "读书"], ["先生", "进", "书院", "讲学"],
+] * 50
+model = GloVe(sentences, vector_size=20, window=3, min_word_count=1, epochs=30, seed=1)
+loss = model.train()      # returns the training loss
+round(model.similarity("茶农", "茶商"), 2)
+# → 0.84
+round(model.similarity("茶农", "先生"), 2)
+# → 0.14
+model.get_vector("新茶").shape
+# → (20,)
+model.save("glove_model.pkl")
+model = GloVe.load("glove_model.pkl")
 ```
+
 
 ## Methods
 
-<h3 id="glove-load"><code>GloVe.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L732" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="glove-load"><code>GloVe.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L753" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -102,15 +119,7 @@ Load a previously saved GloVe model from pickle.
 - `ValueError`: if `model_type` in the file is not `"glove"`.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.glove.base import GloVe
-
-instance = GloVe()
-result = instance.load(path='example_output.bin')
-```
-
-<h3 id="glove-save"><code>GloVe.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L687" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="glove-save"><code>GloVe.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L708" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">save</span>(<span class="sig-param">path</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -120,29 +129,13 @@ Stores model configuration, vocabulary statistics, trainable parameters,
 and AdaGrad state so training can continue after `load()`.
 
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.glove.base import GloVe
-
-instance = GloVe()
-result = instance.save(path='example_output.bin')
-```
-
-<h3 id="glove-similarity"><code>GloVe.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L678" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="glove-similarity"><code>GloVe.similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L699" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">similarity</span>(<span class="sig-param">word1</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">word2</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">cross_space</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
 No documentation provided.
 
-**Example:**
-```python
-from qhchina.analytics.embeddings.glove.base import GloVe
-
-instance = GloVe()
-result = instance.similarity(word1='人民', word2='百姓')
-```
-
-<h3 id="glove-train"><code>GloVe.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L533" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="glove-train"><code>GloVe.train()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/glove/base.py#L554" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">train</span>(<span class="sig-param">sentences</span><span class="sig-punct">:</span> <span class="sig-type">Iterable[list[str]] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">epochs</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">update_vocab</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">reset_lr</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -168,12 +161,3 @@ Memory behavior:
 
 **Returns:**
 Average epoch loss when `calculate_loss=True`; otherwise `None`.
-
-
-**Example:**
-```python
-from qhchina.analytics.embeddings.glove.base import GloVe
-
-instance = GloVe()
-result = instance.train()
-```

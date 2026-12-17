@@ -25,11 +25,14 @@ Lower values indicate more similar writing styles.
 **Returns:**
 (float) Burrows' Delta distance (lower = more similar).
 
-
 **Example:**
+
 ```python
 import numpy as np
 from qhchina.analytics.stylometry import burrows_delta
-
-result = burrows_delta(vec_a=np.array([0.6, 0.2, 0.4]), vec_b=np.array([0.6, 0.2, 0.4]))
+# z-scores of the five most frequent words in two texts
+text_a = np.array([1.3, 0.2, -0.5, 0.8, -1.1])
+text_b = np.array([0.9, -0.4, -0.3, 1.0, -0.6])
+print(round(burrows_delta(text_a, text_b), 3))
+# → 0.38
 ```

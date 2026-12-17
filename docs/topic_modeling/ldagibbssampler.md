@@ -48,21 +48,63 @@ Latent Dirichlet Allocation with Gibbs sampling implementation.
   after every iteration, 2 = after every 2 iterations, etc.).
 
 **Example:**
+
+Short, already segmented notes from an invented town chronicle, about
+three recurring concerns: the tea harvest, the river, and the academy.
+The last note mixes tea and flood:
+
 ```python
-from qhchina.analytics import LDAGibbsSampler, LineSentenceFile
-
-documents = LineSentenceFile("corpus.txt")
-
-lda = LDAGibbsSampler(n_topics=10, iterations=100)
+from qhchina.analytics import LDAGibbsSampler
+documents = [
+    ["春", "茶", "采摘", "茶山", "雾", "茶农", "焙", "新茶"],
+    ["茶商", "新茶", "价钱", "茶山", "茶农", "春"],
+    ["焙", "茶", "炭火", "茶农", "茶叶", "香"],
+    ["茶山", "雾", "采摘", "茶叶", "茶商", "香"],
+    ["河", "涨水", "堤", "雨", "船", "渡口"],
+    ["雨", "河", "堤", "决口", "田", "淹"],
+    ["船", "渡口", "河", "船夫", "涨水", "雨"],
+    ["堤", "决口", "雨", "田", "船夫", "河"],
+    ["书院", "先生", "学生", "读书", "考试", "举人"],
+    ["考试", "举人", "书院", "文章", "先生", "进京"],
+    ["学生", "读书", "文章", "先生", "书院", "灯"],
+    ["灯", "文章", "考试", "学生", "举人", "读书"],
+    ["茶山", "雨", "茶农", "河", "涨水", "茶"],
+]
+lda = LDAGibbsSampler(n_topics=3, alpha=0.1, beta=0.01, iterations=500, random_state=7)
 lda.fit(documents)
+for topic_id, words in enumerate(lda.get_topics(n_words=5)):
+    print(topic_id, " ".join(word for word, _ in words))
+# → 0 雨 河 堤 涨水 船
+#   1 茶山 茶农 茶 香 采摘
+#   2 举人 文章 学生 读书 书院
+```
 
-topics = lda.get_topics(n_words=10)
+The mixed note is split between the river and tea topics:
+
+```python
+[(topic, round(float(p), 2)) for topic, p in lda.get_document_topics(12, sort_by_prob=True)]
+# → [(1, 0.5), (0, 0.5), (2, 0.0)]
+```
+
+Infer the topics of a new note:
+
+```python
+lda.inference(["先生", "读书", "举人", "雨"]).round(2)
+# → array([0.  , 0.  , 0.99])
+```
+
+For a real corpus, stream documents from a file instead of a list:
+
+```python
+from qhchina.analytics import LineSentenceFile
+lda = LDAGibbsSampler(n_topics=20, iterations=500)
+lda.fit(LineSentenceFile("corpus.txt"))
 ```
 
 
 ## Methods
 
-<h3 id="ldagibbssampler-coherence"><code>LDAGibbsSampler.coherence()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1243" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-coherence"><code>LDAGibbsSampler.coherence()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1278" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">coherence</span>(<span class="sig-param">method</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'umass'</span>, <span class="sig-param">n_words</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">window_size</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">**kwargs</span>)</code></pre>
 
@@ -94,7 +136,7 @@ print(f"Average NPMI coherence: {avg_coherence:.4f}")
 ```
 
 
-<h3 id="ldagibbssampler-coherence_npmi"><code>LDAGibbsSampler.coherence_npmi()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1181" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-coherence_npmi"><code>LDAGibbsSampler.coherence_npmi()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1216" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">coherence_npmi</span>(<span class="sig-param">n_words</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">window_size</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">eps</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">1e-12</span>)</code></pre>
 
@@ -117,15 +159,7 @@ Tuple of:
 - List of coherence values for each topic
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.coherence_npmi()
-```
-
-<h3 id="ldagibbssampler-coherence_umass"><code>LDAGibbsSampler.coherence_umass()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1122" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-coherence_umass"><code>LDAGibbsSampler.coherence_umass()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1157" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">coherence_umass</span>(<span class="sig-param">n_words</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">eps</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">1e-12</span>)</code></pre>
 
@@ -148,15 +182,7 @@ Tuple of:
 - List of coherence values for each topic
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.coherence_umass()
-```
-
-<h3 id="ldagibbssampler-document_similarity"><code>LDAGibbsSampler.document_similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1008" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-document_similarity"><code>LDAGibbsSampler.document_similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1043" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">document_similarity</span>(<span class="sig-param">doc_i</span><span class="sig-punct">:</span> <span class="sig-type">int</span>, <span class="sig-param">doc_j</span><span class="sig-punct">:</span> <span class="sig-type">int</span>, <span class="sig-param">metric</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'jsd'</span>)</code></pre>
 
@@ -175,15 +201,7 @@ Calculate similarity between two documents based on their topic distributions.
 Similarity/distance value based on chosen metric
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.document_similarity(doc_i=0, doc_j=1)
-```
-
-<h3 id="ldagibbssampler-document_similarity_matrix"><code>LDAGibbsSampler.document_similarity_matrix()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1030" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-document_similarity_matrix"><code>LDAGibbsSampler.document_similarity_matrix()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1065" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">document_similarity_matrix</span>(<span class="sig-param">doc_ids</span><span class="sig-punct">:</span> <span class="sig-type">list[int] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">metric</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'jsd'</span>)</code></pre>
 
@@ -197,15 +215,7 @@ Calculate pairwise similarity/distance between documents.
 Square matrix with pairwise similarities/distances
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.document_similarity_matrix()
-```
-
-<h3 id="ldagibbssampler-evaluate"><code>LDAGibbsSampler.evaluate()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1281" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-evaluate"><code>LDAGibbsSampler.evaluate()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1316" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">evaluate</span>(<span class="sig-param">n_words</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">verbose</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>)</code></pre>
 
@@ -222,15 +232,7 @@ and topic diversity.
 Dictionary containing all evaluation metrics
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.evaluate()
-```
-
-<h3 id="ldagibbssampler-fit"><code>LDAGibbsSampler.fit()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L476" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-fit"><code>LDAGibbsSampler.fit()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L511" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">fit</span>(<span class="sig-param">documents</span><span class="sig-punct">:</span> <span class="sig-type">Iterable[list[str]]</span>)</code></pre>
 
@@ -241,15 +243,7 @@ Fit the LDA model to the given documents.
   Can be a list or any other iterable.
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.fit(documents=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-```
-
-<h3 id="ldagibbssampler-get_document_topics"><code>LDAGibbsSampler.get_document_topics()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L580" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-get_document_topics"><code>LDAGibbsSampler.get_document_topics()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L615" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_document_topics</span>(<span class="sig-param">doc_id</span><span class="sig-punct">:</span> <span class="sig-type">int</span>, <span class="sig-param">sort_by_prob</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>)</code></pre>
 
@@ -263,15 +257,7 @@ Get topic distribution for a specific document.
 List of (topic_id, probability) tuples
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.get_document_topics(doc_id=0)
-```
-
-<h3 id="ldagibbssampler-get_top_documents"><code>LDAGibbsSampler.get_top_documents()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L874" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-get_top_documents"><code>LDAGibbsSampler.get_top_documents()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L909" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_top_documents</span>(<span class="sig-param">topic_id</span><span class="sig-punct">:</span> <span class="sig-type">int</span>, <span class="sig-param">n_docs</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>)</code></pre>
 
@@ -285,15 +271,7 @@ Get the top n documents for a specific topic.
 List of (document_id, probability) tuples, sorted by probability in descending order
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.get_top_documents(topic_id=0)
-```
-
-<h3 id="ldagibbssampler-get_topic_distribution"><code>LDAGibbsSampler.get_topic_distribution()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L596" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-get_topic_distribution"><code>LDAGibbsSampler.get_topic_distribution()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L631" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_topic_distribution</span>()</code></pre>
 
@@ -303,15 +281,7 @@ Get overall topic distribution across the corpus.
 Array of topic probabilities
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.get_topic_distribution()
-```
-
-<h3 id="ldagibbssampler-get_topic_words"><code>LDAGibbsSampler.get_topic_words()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L893" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-get_topic_words"><code>LDAGibbsSampler.get_topic_words()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L928" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_topic_words</span>(<span class="sig-param">topic_id</span><span class="sig-punct">:</span> <span class="sig-type">int</span>, <span class="sig-param">n_words</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>)</code></pre>
 
@@ -325,15 +295,7 @@ Get the top n words for a specific topic.
 List of (word, probability) tuples, sorted by probability in descending order
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.get_topic_words(topic_id=0)
-```
-
-<h3 id="ldagibbssampler-get_topics"><code>LDAGibbsSampler.get_topics()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L560" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-get_topics"><code>LDAGibbsSampler.get_topics()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L595" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">get_topics</span>(<span class="sig-param">n_words</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>)</code></pre>
 
@@ -346,15 +308,7 @@ Get the top words for each topic along with their probabilities.
 List of topics, each containing a list of (word, probability) tuples
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.get_topics()
-```
-
-<h3 id="ldagibbssampler-inference"><code>LDAGibbsSampler.inference()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L605" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-inference"><code>LDAGibbsSampler.inference()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L640" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">inference</span>(<span class="sig-param">new_doc</span><span class="sig-punct">:</span> <span class="sig-type">list[str]</span>, <span class="sig-param">inference_iterations</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">100</span>)</code></pre>
 
@@ -368,15 +322,7 @@ Infer topic distribution for a new document.
 Topic distribution for the document
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.inference(new_doc=['城市', '商业', '税收', '流通'])
-```
-
-<h3 id="ldagibbssampler-initialize"><code>LDAGibbsSampler.initialize()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L251" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-initialize"><code>LDAGibbsSampler.initialize()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L286" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">initialize</span>(<span class="sig-param">docs_as_ids</span><span class="sig-punct">:</span> <span class="sig-type">list[list[int]]</span>)</code></pre>
 
@@ -386,15 +332,7 @@ Initialize data structures for Gibbs sampling.
 - `docs_as_ids`: Documents with tokens as integer IDs
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.initialize(docs_as_ids=1)
-```
-
-<h3 id="ldagibbssampler-load"><code>LDAGibbsSampler.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L792" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-load"><code>LDAGibbsSampler.load()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L827" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">load</span>(<span class="sig-param">filepath</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -407,15 +345,7 @@ Load a model from a file.
 Loaded LDA model
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.load(filepath='example_model.pkl')
-```
-
-<h3 id="ldagibbssampler-perplexity"><code>LDAGibbsSampler.perplexity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L516" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-perplexity"><code>LDAGibbsSampler.perplexity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L551" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">perplexity</span>()</code></pre>
 
@@ -425,15 +355,7 @@ Calculate perplexity of the model on the training data.
 Perplexity value (lower is better)
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.perplexity()
-```
-
-<h3 id="ldagibbssampler-plot_topic_words"><code>LDAGibbsSampler.plot_topic_words()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L664" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-plot_topic_words"><code>LDAGibbsSampler.plot_topic_words()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L699" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">plot_topic_words</span>(<span class="sig-param">n_words</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">figsize</span><span class="sig-punct">:</span> <span class="sig-type">tuple[int, int]</span> <span class="sig-punct">=</span> <span class="sig-default">(12, 8)</span>, <span class="sig-param">fontsize</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">filename</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">separate_files</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">dpi</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">72</span>, <span class="sig-param">orientation</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'horizontal'</span>)</code></pre>
 
@@ -450,15 +372,7 @@ Plot the top words for each topic as a bar chart.
   "vertical" (probabilities on x-axis, words on y-axis with highest at top)
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.plot_topic_words()
-```
-
-<h3 id="ldagibbssampler-preprocess"><code>LDAGibbsSampler.preprocess()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L183" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-preprocess"><code>LDAGibbsSampler.preprocess()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L218" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">preprocess</span>(<span class="sig-param">documents</span><span class="sig-punct">:</span> <span class="sig-type">list[list[str]]</span>)</code></pre>
 
@@ -476,15 +390,7 @@ Tuple containing:
 - id_to_word: Mapping from integer IDs to words
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.preprocess(documents=[['宋代', '经济', '繁荣'], ['赋税', '制度', '改革']])
-```
-
-<h3 id="ldagibbssampler-run_gibbs_sampling"><code>LDAGibbsSampler.run_gibbs_sampling()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L340" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-run_gibbs_sampling"><code>LDAGibbsSampler.run_gibbs_sampling()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L375" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">run_gibbs_sampling</span>()</code></pre>
 
@@ -493,15 +399,7 @@ Run Gibbs sampling for the specified number of iterations.
 Uses Cython if available and enabled.
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.run_gibbs_sampling()
-```
-
-<h3 id="ldagibbssampler-save"><code>LDAGibbsSampler.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L750" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-save"><code>LDAGibbsSampler.save()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L785" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">save</span>(<span class="sig-param">filepath</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
 
@@ -511,15 +409,7 @@ Save the model to a file.
 - `filepath`: Path to save the model
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.save(filepath='example_model.pkl')
-```
-
-<h3 id="ldagibbssampler-topic_correlation_matrix"><code>LDAGibbsSampler.topic_correlation_matrix()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L982" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-topic_correlation_matrix"><code>LDAGibbsSampler.topic_correlation_matrix()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1017" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">topic_correlation_matrix</span>(<span class="sig-param">metric</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'jsd'</span>)</code></pre>
 
@@ -532,15 +422,7 @@ Calculate pairwise similarity/distance between all topics.
 Square matrix of shape (n_topics, n_topics) with pairwise similarities/distances
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.topic_correlation_matrix()
-```
-
-<h3 id="ldagibbssampler-topic_similarity"><code>LDAGibbsSampler.topic_similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L961" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-topic_similarity"><code>LDAGibbsSampler.topic_similarity()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L996" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">topic_similarity</span>(<span class="sig-param">topic_i</span><span class="sig-punct">:</span> <span class="sig-type">int</span>, <span class="sig-param">topic_j</span><span class="sig-punct">:</span> <span class="sig-type">int</span>, <span class="sig-param">metric</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'jsd'</span>)</code></pre>
 
@@ -559,15 +441,7 @@ Calculate similarity between two topics.
 Similarity/distance value based on chosen metric
 
 
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.topic_similarity(topic_i=0, topic_j=1)
-```
-
-<h3 id="ldagibbssampler-train_multiple"><code>LDAGibbsSampler.train_multiple()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1333" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-train_multiple"><code>LDAGibbsSampler.train_multiple()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1368" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">train_multiple</span>(<span class="sig-param">documents</span><span class="sig-punct">:</span> <span class="sig-type">list[list[str]]</span>, <span class="sig-param">n_runs</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">5</span>, <span class="sig-param">n_topics</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">10</span>, <span class="sig-param">random_seeds</span><span class="sig-punct">:</span> <span class="sig-type">list[int] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">return_all_models</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">verbose</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>, <span class="sig-param">**kwargs</span>)</code></pre>
 
@@ -604,7 +478,7 @@ best_model = results['best_model']
 ```
 
 
-<h3 id="ldagibbssampler-visualize_documents"><code>LDAGibbsSampler.visualize_documents()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1517" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+<h3 id="ldagibbssampler-visualize_documents"><code>LDAGibbsSampler.visualize_documents()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/topicmodels.py#L1552" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">visualize_documents</span>(<span class="sig-param">method</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'pca'</span>, <span class="sig-param">n_clusters</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">doc_labels</span><span class="sig-punct">:</span> <span class="sig-type">list[str] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">show_labels</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">False</span>, <span class="sig-param">label_strategy</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'auto'</span>, <span class="sig-param">use_adjusttext</span><span class="sig-punct">:</span> <span class="sig-type">bool</span> <span class="sig-punct">=</span> <span class="sig-default">True</span>, <span class="sig-param">max_labels</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">figsize</span><span class="sig-punct">:</span> <span class="sig-type">tuple[int, int] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">dpi</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">150</span>, <span class="sig-param">alpha</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">0.7</span>, <span class="sig-param">size</span><span class="sig-punct">:</span> <span class="sig-type">float</span> <span class="sig-punct">=</span> <span class="sig-default">50</span>, <span class="sig-param">cmap</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'tab10'</span>, <span class="sig-param">title</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">filename</span><span class="sig-punct">:</span> <span class="sig-type">str | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">format</span><span class="sig-punct">:</span> <span class="sig-type">str</span> <span class="sig-punct">=</span> <span class="sig-default">'static'</span>, <span class="sig-param">random_state</span><span class="sig-punct">:</span> <span class="sig-type">int | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">highlight</span><span class="sig-punct">:</span> <span class="sig-type">int | list[int] | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>, <span class="sig-param">n_topic_words</span><span class="sig-punct">:</span> <span class="sig-type">int</span> <span class="sig-punct">=</span> <span class="sig-default">4</span>, <span class="sig-param">**kwargs</span>)</code></pre>
 
@@ -653,12 +527,3 @@ Documents are automatically colored by dominant topic, or by k-means clusters if
 
 **Returns:**
 2D coordinates array of shape (n_docs, 2) if format='static', None if format='html'
-
-
-**Example:**
-```python
-from qhchina.analytics.topicmodels import LDAGibbsSampler
-
-instance = LDAGibbsSampler()
-result = instance.visualize_documents()
-```

@@ -28,10 +28,13 @@ numpy array of adjusted p-values (same length as input).
 **Raises:**
 - `ValueError`: If method is not recognized or p_values is empty.
 
-
 **Example:**
-```python
-from qhchina.helpers.stats import apply_p_value_correction
 
-result = apply_p_value_correction(p_values=0.1, method='pca')
+```python
+from qhchina.helpers import apply_p_value_correction
+p_values = [0.001, 0.008, 0.039, 0.041, 0.27]
+apply_p_value_correction(p_values, "bonferroni")
+# → array([0.005, 0.04 , 0.195, 0.205, 1.   ])
+apply_p_value_correction(p_values, "fdr_bh")
+# → array([0.005  , 0.02   , 0.05125, 0.05125, 0.27   ])
 ```
