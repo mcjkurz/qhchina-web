@@ -755,24 +755,25 @@ aside.docs-sidebar {
   }
 
   // Small code icon after API symbol headings, linking to the source on GitHub
+  // The box hugs the icon (no line-height space below it), so it centres
+  // in flex headings (methods) and sits level with the text in block ones.
   .source-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     margin-left: 0.3em;
     color: var(--light-text);
-    line-height: 1;
-    vertical-align: middle;
     text-decoration: none;
     transition: color 0.2s ease;
 
     svg {
-      width: 0.6em;
-      height: 0.6em;
+      display: block;
+      width: 0.8em;
+      height: 0.8em;
       fill: none;
       stroke: currentColor;
       stroke-width: 2.5;
       stroke-linecap: round;
       stroke-linejoin: round;
-      vertical-align: middle;
     }
 
     &:hover,
