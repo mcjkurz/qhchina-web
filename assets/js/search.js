@@ -331,11 +331,18 @@
             contentNode = nextNode;
           }
 
-          heading.addEventListener('click', function() {
+          // Links inside the heading (e.g. the source icon) keep their own behaviour
+          heading.addEventListener('click', function(e) {
+            if (e.target.closest('a')) {
+              return;
+            }
             toggleMethodSection(heading, panel);
           });
 
           heading.addEventListener('keydown', function(e) {
+            if (e.target.closest('a')) {
+              return;
+            }
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               toggleMethodSection(heading, panel);

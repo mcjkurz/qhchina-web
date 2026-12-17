@@ -754,12 +754,32 @@ aside.docs-sidebar {
     text-decoration: none;
   }
 
-  // Source link styling for API documentation
+  // Small code icon after API symbol headings, linking to the source on GitHub
   .source-link {
-    font-size: 0.8em;
-    font-weight: normal;
-    margin-left: 0.5em;
-    white-space: nowrap;
+    display: inline-block;
+    margin-left: 0.3em;
+    color: var(--light-text);
+    line-height: 1;
+    vertical-align: middle;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    svg {
+      width: 0.6em;
+      height: 0.6em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: middle;
+    }
+
+    &:hover,
+    &:focus {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
   }
 
   // Collapsible class method sections
