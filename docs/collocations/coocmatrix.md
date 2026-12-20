@@ -29,7 +29,7 @@ Indexing:
 
 Internally stores data as a scipy sparse CSR matrix for memory efficiency.
 
-**Parameters:**
+**Attributes:**
 - `vocab` (list[str]): List of vocabulary words in index order.
 - `word_to_index` (dict[str, int]): Mapping from words to matrix indices.
 - `index_to_word` (dict[int, str]): Mapping from matrix indices to words.

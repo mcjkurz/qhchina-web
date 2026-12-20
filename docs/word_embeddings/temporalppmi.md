@@ -58,6 +58,8 @@ Training does not start automatically. Call `train()` after initialisation.
   `similarity_change` and each period's `most_similar` use the
   dense vectors; `association_change` and `top_contexts` keep
   using the readable word-by-context values.
+
+**Attributes:**
 - `labels`: Period labels in order.
 - `models`: `label -> PPMI` model of that period.
 - `pooled`: A `PPMI` model of all periods together.

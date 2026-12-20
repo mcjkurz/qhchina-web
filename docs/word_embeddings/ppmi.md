@@ -92,6 +92,8 @@ Training does not start automatically. Call `train()` after initialisation.
   `vector_size` is set (default: 0.5).
 - `seed`: Seed for the SVD starting vector. Only used with `vector_size`.
 - `verbose`: If True, log progress.
+
+**Attributes:**
 - `vocab`: `word -> row index`.
 - `index2word`: Row words in order.
 - `context_vocab`: `context word -> column index`.
