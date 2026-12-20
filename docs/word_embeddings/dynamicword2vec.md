@@ -142,50 +142,6 @@ fresh.period_vocab_counts["民国"]["茶"]
 ```
 
 
-<h3 id="dynamicword2vec-calculate_semantic_change"><code>DynamicWord2Vec.calculate_semantic_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L993" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
-
-<pre class="signature"><code><span class="sig-name">calculate_semantic_change</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">filters</span><span class="sig-punct">:</span> <span class="sig-type">dict | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
-
-Calculate semantic change by comparing similarity shifts across time periods.
-
-For each transition (t -> t+1), computes how the target word's similarity
-to other words changes. Positive values indicate words that became more
-similar, negative values indicate words that became less similar.
-
-Frequency-based filters (`vocab_top_n`, `min_word_count`) are applied
-**per transition** using only the two adjacent periods, so that only words
-with meaningful training signal in both slices are compared.
-
-**Parameters:**
-- `word`: Target word to analyze.
-- `filters`: Optional dict to restrict which reference words are considered.
-  Supported keys:
-  
-  - `vocab_top_n` (int): For each transition, take the top-N most
-    frequent words from each of the two adjacent periods and use
-    their union (at most 2N words per transition).
-  - `min_word_count` (int): Minimum occurrences a word must have
-    in **both** adjacent periods to be included in that transition.
-  - `min_word_length` (int): Minimum character length of a word.
-  - `stopwords` (set): Words to exclude from the reference set.
-  - `reference_words` (list/set): Explicit whitelist of reference words.
-
-**Returns:**
-Dict mapping transition names (e.g., "宋_to_明") to lists of
-(word, change) tuples sorted by descending change score.
-
-**Raises:**
-- `KeyError`: If word is not in vocabulary.
-
-**Example:**
-```python
-changes = model.calculate_semantic_change(
-    "民",
-    filters={"vocab_top_n": 500, "min_word_length": 2},
-)
-```
-
-
 <h3 id="dynamicword2vec-calculate_temporal_drift"><code>DynamicWord2Vec.calculate_temporal_drift()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L949" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
 
 <pre class="signature"><code><span class="sig-name">calculate_temporal_drift</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>)</code></pre>
@@ -454,6 +410,50 @@ and towards the foreign firms:
 # → [0.61, 0.35]
 [round(model.similarity("茶", "洋行", period), 2) for period in ["清末", "民国"]]
 # → [0.22, 0.47]
+```
+
+
+<h3 id="dynamicword2vec-similarity_change"><code>DynamicWord2Vec.similarity_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/dynamic.py#L993" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+
+<pre class="signature"><code><span class="sig-name">similarity_change</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">filters</span><span class="sig-punct">:</span> <span class="sig-type">dict | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
+
+How a word's cosine similarity to other words shifts across time periods.
+
+For each transition (t -> t+1), computes how the target word's similarity
+to other words changes. Positive values indicate words that became more
+similar, negative values indicate words that became less similar.
+
+Frequency-based filters (`vocab_top_n`, `min_word_count`) are applied
+**per transition** using only the two adjacent periods, so that only words
+with meaningful training signal in both slices are compared.
+
+**Parameters:**
+- `word`: Target word to analyze.
+- `filters`: Optional dict to restrict which reference words are considered.
+  Supported keys:
+  
+  - `vocab_top_n` (int): For each transition, take the top-N most
+    frequent words from each of the two adjacent periods and use
+    their union (at most 2N words per transition).
+  - `min_word_count` (int): Minimum occurrences a word must have
+    in **both** adjacent periods to be included in that transition.
+  - `min_word_length` (int): Minimum character length of a word.
+  - `stopwords` (set): Words to exclude from the reference set.
+  - `reference_words` (list/set): Explicit whitelist of reference words.
+
+**Returns:**
+Dict mapping transition names (e.g., "宋_to_明") to lists of
+(word, change) tuples sorted by descending change score.
+
+**Raises:**
+- `KeyError`: If word is not in vocabulary.
+
+**Example:**
+```python
+changes = model.similarity_change(
+    "民",
+    filters={"vocab_top_n": 500, "min_word_length": 2},
+)
 ```
 
 

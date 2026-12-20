@@ -51,10 +51,6 @@ functions:
     anchor: "temprefword2vec-build_vocab"
     url: "/docs/word_embeddings/temprefword2vec/#temprefword2vec-build_vocab"
     summary: "Build vocabulary by iterating through corpora."
-  - name: "TempRefWord2Vec.calculate_semantic_change()"
-    anchor: "temprefword2vec-calculate_semantic_change"
-    url: "/docs/word_embeddings/temprefword2vec/#temprefword2vec-calculate_semantic_change"
-    summary: "Calculate semantic change by comparing cosine similarities across time periods."
   - name: "TempRefWord2Vec.export()"
     anchor: "temprefword2vec-export"
     url: "/docs/word_embeddings/temprefword2vec/#temprefword2vec-export"
@@ -83,6 +79,10 @@ functions:
     anchor: "temprefword2vec-save"
     url: "/docs/word_embeddings/temprefword2vec/#temprefword2vec-save"
     summary: "Save the TempRefWord2Vec model to a file, including vocab counts and temporal metadata."
+  - name: "TempRefWord2Vec.similarity_change()"
+    anchor: "temprefword2vec-similarity_change"
+    url: "/docs/word_embeddings/temprefword2vec/#temprefword2vec-similarity_change"
+    summary: "How a word's cosine similarity to other words shifts across time periods."
   - name: "TempRefWord2Vec.train()"
     anchor: "temprefword2vec-train"
     url: "/docs/word_embeddings/temprefword2vec/#temprefword2vec-train"
@@ -95,10 +95,6 @@ functions:
     anchor: "dynamicword2vec-build_vocab"
     url: "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-build_vocab"
     summary: "Build vocabulary by iterating through all corpora."
-  - name: "DynamicWord2Vec.calculate_semantic_change()"
-    anchor: "dynamicword2vec-calculate_semantic_change"
-    url: "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-calculate_semantic_change"
-    summary: "Calculate semantic change by comparing similarity shifts across time periods."
   - name: "DynamicWord2Vec.calculate_temporal_drift()"
     anchor: "dynamicword2vec-calculate_temporal_drift"
     url: "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-calculate_temporal_drift"
@@ -139,6 +135,10 @@ functions:
     anchor: "dynamicword2vec-similarity"
     url: "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity"
     summary: "Calculate cosine similarity between two words within one time slice."
+  - name: "DynamicWord2Vec.similarity_change()"
+    anchor: "dynamicword2vec-similarity_change"
+    url: "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity_change"
+    summary: "How a word's cosine similarity to other words shifts across time periods."
   - name: "DynamicWord2Vec.train()"
     anchor: "dynamicword2vec-train"
     url: "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-train"
@@ -163,6 +163,90 @@ functions:
     anchor: "glove-train"
     url: "/docs/word_embeddings/glove/#glove-train"
     summary: "Train GloVe on a restartable sentence iterable."
+  - name: "PPMI"
+    anchor: "ppmi"
+    url: "/docs/word_embeddings/ppmi/"
+    summary: "Explicit word vectors weighted by Positive Pointwise Mutual Information."
+  - name: "PPMI.association()"
+    anchor: "ppmi-association"
+    url: "/docs/word_embeddings/ppmi/#ppmi-association"
+    summary: "The (P)PMI value between a word and a context word."
+  - name: "PPMI.build_vocab()"
+    anchor: "ppmi-build_vocab"
+    url: "/docs/word_embeddings/ppmi/#ppmi-build_vocab"
+    summary: "Count words and choose the row and context vocabularies."
+  - name: "PPMI.get_vector()"
+    anchor: "ppmi-get_vector"
+    url: "/docs/word_embeddings/ppmi/#ppmi-get_vector"
+    summary: "Get the vector for a word."
+  - name: "PPMI.load()"
+    anchor: "ppmi-load"
+    url: "/docs/word_embeddings/ppmi/#ppmi-load"
+    summary: "Load a model saved with ``save()``."
+  - name: "PPMI.most_similar()"
+    anchor: "ppmi-most_similar"
+    url: "/docs/word_embeddings/ppmi/#ppmi-most_similar"
+    summary: "Find the words whose vectors are most similar to a word or vector."
+  - name: "PPMI.save()"
+    anchor: "ppmi-save"
+    url: "/docs/word_embeddings/ppmi/#ppmi-save"
+    summary: "Save the model (vocabularies, counts and vectors) with pickle."
+  - name: "PPMI.similarity()"
+    anchor: "ppmi-similarity"
+    url: "/docs/word_embeddings/ppmi/#ppmi-similarity"
+    summary: "Cosine similarity between the vectors of two words."
+  - name: "PPMI.to_dataframe()"
+    anchor: "ppmi-to_dataframe"
+    url: "/docs/word_embeddings/ppmi/#ppmi-to_dataframe"
+    summary: "The (P)PMI matrix, or a slice of it, as a labelled DataFrame."
+  - name: "PPMI.top_contexts()"
+    anchor: "ppmi-top_contexts"
+    url: "/docs/word_embeddings/ppmi/#ppmi-top_contexts"
+    summary: "The context words most strongly associated with a word."
+  - name: "PPMI.train()"
+    anchor: "ppmi-train"
+    url: "/docs/word_embeddings/ppmi/#ppmi-train"
+    summary: "Count co-occurrences and compute the PPMI vectors."
+  - name: "TemporalPPMI"
+    anchor: "temporalppmi"
+    url: "/docs/word_embeddings/temporalppmi/"
+    summary: "PPMI vectors for every word in every time period, directly comparable."
+  - name: "TemporalPPMI.association_change()"
+    anchor: "temporalppmi-association_change"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-association_change"
+    summary: "Which contexts a word gained and lost: change in PPMI per context word."
+  - name: "TemporalPPMI.get_period_vocab_counts()"
+    anchor: "temporalppmi-get_period_vocab_counts"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-get_period_vocab_counts"
+    summary: "Word frequencies per period."
+  - name: "TemporalPPMI.get_time_labels()"
+    anchor: "temporalppmi-get_time_labels"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-get_time_labels"
+    summary: "Period labels in the order they were given."
+  - name: "TemporalPPMI.get_vector()"
+    anchor: "temporalppmi-get_vector"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-get_vector"
+    summary: "The vector of a word in one period."
+  - name: "TemporalPPMI.load()"
+    anchor: "temporalppmi-load"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-load"
+    summary: "Load a model saved with ``save()``."
+  - name: "TemporalPPMI.period()"
+    anchor: "temporalppmi-period"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-period"
+    summary: "The :class:`PPMI` model of one period (also ``model[label]``)."
+  - name: "TemporalPPMI.save()"
+    anchor: "temporalppmi-save"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-save"
+    summary: "Save the model with pickle (the corpora themselves are not stored)."
+  - name: "TemporalPPMI.similarity_change()"
+    anchor: "temporalppmi-similarity_change"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-similarity_change"
+    summary: "Which words a word moved towards and away from between periods."
+  - name: "TemporalPPMI.train()"
+    anchor: "temporalppmi-train"
+    url: "/docs/word_embeddings/temporalppmi/#temporalppmi-train"
+    summary: "Count co-occurrences in every period and compute the PPMI vectors."
   - name: "project_2d()"
     anchor: "project-2d"
     url: "/docs/word_embeddings/project-2d/"
@@ -296,7 +380,6 @@ Select a symbol to view full documentation:
 - [`Word2Vec.train()`](/docs/word_embeddings/word2vec/#word2vec-train) - Train word2vec model on sentences.
 - [`TempRefWord2Vec`](/docs/word_embeddings/temprefword2vec/) - Word2Vec with Temporal Referencing (TR) for tracking semantic change.
 - [`TempRefWord2Vec.build_vocab()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-build_vocab) - Build vocabulary by iterating through corpora.
-- [`TempRefWord2Vec.calculate_semantic_change()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-calculate_semantic_change) - Calculate semantic change by comparing cosine similarities across time periods.
 - [`TempRefWord2Vec.export()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-export) - Export is not supported for TempRefWord2Vec.
 - [`TempRefWord2Vec.get_available_targets()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-get_available_targets) - Get the list of target words available for semantic change analysis.
 - [`TempRefWord2Vec.get_period_vocab_counts()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-get_period_vocab_counts) - Get vocabulary counts for a specific period or all periods.
@@ -304,10 +387,10 @@ Select a symbol to view full documentation:
 - [`TempRefWord2Vec.load()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-load) - Load a TempRefWord2Vec model from a file.
 - [`TempRefWord2Vec.load_vectors()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-load_vectors) - load_vectors() is not supported for TempRefWord2Vec.
 - [`TempRefWord2Vec.save()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-save) - Save the TempRefWord2Vec model to a file, including vocab counts and temporal metadata.
+- [`TempRefWord2Vec.similarity_change()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-similarity_change) - How a word's cosine similarity to other words shifts across time periods.
 - [`TempRefWord2Vec.train()`](/docs/word_embeddings/temprefword2vec/#temprefword2vec-train) - Train the TempRefWord2Vec model.
 - [`DynamicWord2Vec`](/docs/word_embeddings/dynamicword2vec/) - Word2Vec with time-sliced embeddings for diachronic semantic analysis.
 - [`DynamicWord2Vec.build_vocab()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-build_vocab) - Build vocabulary by iterating through all corpora.
-- [`DynamicWord2Vec.calculate_semantic_change()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-calculate_semantic_change) - Calculate semantic change by comparing similarity shifts across time periods.
 - [`DynamicWord2Vec.calculate_temporal_drift()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-calculate_temporal_drift) - Calculate temporal drift as cosine distances between adjacent time slices.
 - [`DynamicWord2Vec.export()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-export) - Export is not supported for DynamicWord2Vec.
 - [`DynamicWord2Vec.get_all_time_vectors()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-get_all_time_vectors) - Get vectors for a word across all time periods.
@@ -318,12 +401,34 @@ Select a symbol to view full documentation:
 - [`DynamicWord2Vec.most_similar()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-most_similar) - Find the topn most similar words to the given word at a specific time period.
 - [`DynamicWord2Vec.save()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-save) - Save the DynamicWord2Vec model to a file.
 - [`DynamicWord2Vec.similarity()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity) - Calculate cosine similarity between two words within one time slice.
+- [`DynamicWord2Vec.similarity_change()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity_change) - How a word's cosine similarity to other words shifts across time periods.
 - [`DynamicWord2Vec.train()`](/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-train) - Train the DynamicWord2Vec model.
 - [`GloVe`](/docs/word_embeddings/glove/) - Global Vectors (GloVe) model with sparse co-occurrence training.
 - [`GloVe.load()`](/docs/word_embeddings/glove/#glove-load) - Load a previously saved GloVe model from pickle.
 - [`GloVe.save()`](/docs/word_embeddings/glove/#glove-save) - Persist full GloVe state including optimizer accumulators.
 - [`GloVe.similarity()`](/docs/word_embeddings/glove/#glove-similarity) - Calculate cosine similarity between two words.
 - [`GloVe.train()`](/docs/word_embeddings/glove/#glove-train) - Train GloVe on a restartable sentence iterable.
+- [`PPMI`](/docs/word_embeddings/ppmi/) - Explicit word vectors weighted by Positive Pointwise Mutual Information.
+- [`PPMI.association()`](/docs/word_embeddings/ppmi/#ppmi-association) - The (P)PMI value between a word and a context word.
+- [`PPMI.build_vocab()`](/docs/word_embeddings/ppmi/#ppmi-build_vocab) - Count words and choose the row and context vocabularies.
+- [`PPMI.get_vector()`](/docs/word_embeddings/ppmi/#ppmi-get_vector) - Get the vector for a word.
+- [`PPMI.load()`](/docs/word_embeddings/ppmi/#ppmi-load) - Load a model saved with ``save()``.
+- [`PPMI.most_similar()`](/docs/word_embeddings/ppmi/#ppmi-most_similar) - Find the words whose vectors are most similar to a word or vector.
+- [`PPMI.save()`](/docs/word_embeddings/ppmi/#ppmi-save) - Save the model (vocabularies, counts and vectors) with pickle.
+- [`PPMI.similarity()`](/docs/word_embeddings/ppmi/#ppmi-similarity) - Cosine similarity between the vectors of two words.
+- [`PPMI.to_dataframe()`](/docs/word_embeddings/ppmi/#ppmi-to_dataframe) - The (P)PMI matrix, or a slice of it, as a labelled DataFrame.
+- [`PPMI.top_contexts()`](/docs/word_embeddings/ppmi/#ppmi-top_contexts) - The context words most strongly associated with a word.
+- [`PPMI.train()`](/docs/word_embeddings/ppmi/#ppmi-train) - Count co-occurrences and compute the PPMI vectors.
+- [`TemporalPPMI`](/docs/word_embeddings/temporalppmi/) - PPMI vectors for every word in every time period, directly comparable.
+- [`TemporalPPMI.association_change()`](/docs/word_embeddings/temporalppmi/#temporalppmi-association_change) - Which contexts a word gained and lost: change in PPMI per context word.
+- [`TemporalPPMI.get_period_vocab_counts()`](/docs/word_embeddings/temporalppmi/#temporalppmi-get_period_vocab_counts) - Word frequencies per period.
+- [`TemporalPPMI.get_time_labels()`](/docs/word_embeddings/temporalppmi/#temporalppmi-get_time_labels) - Period labels in the order they were given.
+- [`TemporalPPMI.get_vector()`](/docs/word_embeddings/temporalppmi/#temporalppmi-get_vector) - The vector of a word in one period.
+- [`TemporalPPMI.load()`](/docs/word_embeddings/temporalppmi/#temporalppmi-load) - Load a model saved with ``save()``.
+- [`TemporalPPMI.period()`](/docs/word_embeddings/temporalppmi/#temporalppmi-period) - The :class:`PPMI` model of one period (also ``model[label]``).
+- [`TemporalPPMI.save()`](/docs/word_embeddings/temporalppmi/#temporalppmi-save) - Save the model with pickle (the corpora themselves are not stored).
+- [`TemporalPPMI.similarity_change()`](/docs/word_embeddings/temporalppmi/#temporalppmi-similarity_change) - Which words a word moved towards and away from between periods.
+- [`TemporalPPMI.train()`](/docs/word_embeddings/temporalppmi/#temporalppmi-train) - Count co-occurrences in every period and compute the PPMI vectors.
 - [`project_2d()`](/docs/word_embeddings/project-2d/) - Projects high-dimensional vectors into 2D using PCA, t-SNE, or UMAP and visualizes them.
 - [`get_bias_direction()`](/docs/word_embeddings/get-bias-direction/) - Compute the direction vector for measuring bias.
 - [`calculate_bias()`](/docs/word_embeddings/calculate-bias/) - Calculate bias scores for target words along an axis defined by anchor pairs.

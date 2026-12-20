@@ -40,7 +40,7 @@ There are two ways to train the model:
 Interpreting Results:
     `most_similar()` on temporal variants (e.g., "民_宋") might return
     suboptimal results given that temporal variants are only trained on period-specific subsets of data.
-    Use `calculate_semantic_change()` instead, which compares similarity shifts
+    Use `similarity_change()` instead, which compares similarity shifts
     across periods to reveal genuine semantic drift.
 
 **Parameters:**
@@ -110,7 +110,7 @@ Each target gets one variant per period, e.g. `茶_清末` and `茶_民国`:
 ```python
 round(model.similarity("茶_清末", "茶_民国"), 2)
 # → 0.16
-changes = model.calculate_semantic_change("茶")
+changes = model.similarity_change("茶")
 [word for word, _ in changes["清末_to_民国"][:3]]     # moved towards
 # → ['码头', '洋行', '先生']
 [word for word, _ in changes["清末_to_民国"][-3:]]    # moved away from
@@ -147,49 +147,6 @@ fresh = TempRefWord2Vec({"清末": qing, "民国": minguo}, targets=["茶"],
 fresh.build_vocab()
 "茶_清末" in fresh.vocab, "茶_民国" in fresh.vocab, "茶" in fresh.vocab
 # → (True, True, True)
-```
-
-
-<h3 id="temprefword2vec-calculate_semantic_change"><code>TempRefWord2Vec.calculate_semantic_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L825" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
-
-<pre class="signature"><code><span class="sig-name">calculate_semantic_change</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">filters</span><span class="sig-punct">:</span> <span class="sig-type">dict | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
-
-Calculate semantic change by comparing cosine similarities across time periods.
-
-This is the recommended way to analyze temporal embeddings. It compares
-cosine similarity shifts for `word` across every adjacent pair of
-periods stored in the model (in the order they were provided at initialisation).
-
-**Parameters:**
-- `word`: Target word to analyze (must be one of the targets specified
-  during initialization).
-- `filters`: Optional dict to restrict which reference words are considered.
-  Supported keys:
-  
-  - `min_word_count` (int or tuple): Minimum number of occurrences a
-    word must have in **each** period to be included. Pass an int to use
-    the same threshold for every period, or a tuple whose length equals
-    the number of time slices to set per-period thresholds.
-  - `min_word_length` (int): Minimum character length of a word.
-  - `stopwords` (set): Words to exclude from the reference set.
-  - `reference_words` (list/set): Explicit whitelist of reference words.
-  - `vocab_top_n` (int): Only consider the union of the top-N most
-    frequent words from each period's corpus.
-
-**Returns:**
-Dict mapping transition names (e.g. `"宋_to_明"`) to lists of
-`(word, change)` tuples sorted by descending change score.
-
-**Example:**
-```python
-changes = model.calculate_semantic_change(
-    "人民",
-    filters={"vocab_top_n": 5000, "min_word_length": 2},
-)
-for transition, word_changes in changes.items():
-    print(f"{transition}:")
-    print("Words moved towards:", word_changes[:5])
-    print("Words moved away:", word_changes[-5:])
 ```
 
 
@@ -374,6 +331,49 @@ model.save("tempref_model.pkl")
 loaded = TempRefWord2Vec.load("tempref_model.pkl")
 loaded.get_available_targets()
 # → ['茶', '船', '书院']
+```
+
+
+<h3 id="temprefword2vec-similarity_change"><code>TempRefWord2Vec.similarity_change()</code> <a class="source-link" href="https://github.com/mcjkurz/qhchina/blob/main/qhchina/analytics/embeddings/word2vec/tempref.py#L825" target="_blank" rel="noopener" title="View source on GitHub" aria-label="View source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a></h3>
+
+<pre class="signature"><code><span class="sig-name">similarity_change</span>(<span class="sig-param">word</span><span class="sig-punct">:</span> <span class="sig-type">str</span>, <span class="sig-param">filters</span><span class="sig-punct">:</span> <span class="sig-type">dict | None</span> <span class="sig-punct">=</span> <span class="sig-default">None</span>)</code></pre>
+
+How a word's cosine similarity to other words shifts across time periods.
+
+This is the recommended way to analyze temporal embeddings. It compares
+cosine similarity shifts for `word` across every adjacent pair of
+periods stored in the model (in the order they were provided at initialisation).
+
+**Parameters:**
+- `word`: Target word to analyze (must be one of the targets specified
+  during initialization).
+- `filters`: Optional dict to restrict which reference words are considered.
+  Supported keys:
+  
+  - `min_word_count` (int or tuple): Minimum number of occurrences a
+    word must have in **each** period to be included. Pass an int to use
+    the same threshold for every period, or a tuple whose length equals
+    the number of time slices to set per-period thresholds.
+  - `min_word_length` (int): Minimum character length of a word.
+  - `stopwords` (set): Words to exclude from the reference set.
+  - `reference_words` (list/set): Explicit whitelist of reference words.
+  - `vocab_top_n` (int): Only consider the union of the top-N most
+    frequent words from each period's corpus.
+
+**Returns:**
+Dict mapping transition names (e.g. `"宋_to_明"`) to lists of
+`(word, change)` tuples sorted by descending change score.
+
+**Example:**
+```python
+changes = model.similarity_change(
+    "人民",
+    filters={"vocab_top_n": 5000, "min_word_length": 2},
+)
+for transition, word_changes in changes.items():
+    print(f"{transition}:")
+    print("Words moved towards:", word_changes[:5])
+    print("Words moved away:", word_changes[-5:])
 ```
 
 

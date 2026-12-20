@@ -195,12 +195,6 @@
         "summary": "Build vocabulary by iterating through corpora."
       },
       {
-        "name": "TempRefWord2Vec.calculate_semantic_change()",
-        "anchor": "temprefword2vec-calculate_semantic_change",
-        "url": "/docs/word_embeddings/temprefword2vec/#temprefword2vec-calculate_semantic_change",
-        "summary": "Calculate semantic change by comparing cosine similarities across time periods."
-      },
-      {
         "name": "TempRefWord2Vec.export()",
         "anchor": "temprefword2vec-export",
         "url": "/docs/word_embeddings/temprefword2vec/#temprefword2vec-export",
@@ -243,6 +237,12 @@
         "summary": "Save the TempRefWord2Vec model to a file, including vocab counts and temporal metadata."
       },
       {
+        "name": "TempRefWord2Vec.similarity_change()",
+        "anchor": "temprefword2vec-similarity_change",
+        "url": "/docs/word_embeddings/temprefword2vec/#temprefword2vec-similarity_change",
+        "summary": "How a word's cosine similarity to other words shifts across time periods."
+      },
+      {
         "name": "TempRefWord2Vec.train()",
         "anchor": "temprefword2vec-train",
         "url": "/docs/word_embeddings/temprefword2vec/#temprefword2vec-train",
@@ -259,12 +259,6 @@
         "anchor": "dynamicword2vec-build_vocab",
         "url": "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-build_vocab",
         "summary": "Build vocabulary by iterating through all corpora."
-      },
-      {
-        "name": "DynamicWord2Vec.calculate_semantic_change()",
-        "anchor": "dynamicword2vec-calculate_semantic_change",
-        "url": "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-calculate_semantic_change",
-        "summary": "Calculate semantic change by comparing similarity shifts across time periods."
       },
       {
         "name": "DynamicWord2Vec.calculate_temporal_drift()",
@@ -327,6 +321,12 @@
         "summary": "Calculate cosine similarity between two words within one time slice."
       },
       {
+        "name": "DynamicWord2Vec.similarity_change()",
+        "anchor": "dynamicword2vec-similarity_change",
+        "url": "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-similarity_change",
+        "summary": "How a word's cosine similarity to other words shifts across time periods."
+      },
+      {
         "name": "DynamicWord2Vec.train()",
         "anchor": "dynamicword2vec-train",
         "url": "/docs/word_embeddings/dynamicword2vec/#dynamicword2vec-train",
@@ -361,6 +361,132 @@
         "anchor": "glove-train",
         "url": "/docs/word_embeddings/glove/#glove-train",
         "summary": "Train GloVe on a restartable sentence iterable."
+      },
+      {
+        "name": "PPMI",
+        "anchor": "ppmi",
+        "url": "/docs/word_embeddings/ppmi/",
+        "summary": "Explicit word vectors weighted by Positive Pointwise Mutual Information."
+      },
+      {
+        "name": "PPMI.association()",
+        "anchor": "ppmi-association",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-association",
+        "summary": "The (P)PMI value between a word and a context word."
+      },
+      {
+        "name": "PPMI.build_vocab()",
+        "anchor": "ppmi-build_vocab",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-build_vocab",
+        "summary": "Count words and choose the row and context vocabularies."
+      },
+      {
+        "name": "PPMI.get_vector()",
+        "anchor": "ppmi-get_vector",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-get_vector",
+        "summary": "Get the vector for a word."
+      },
+      {
+        "name": "PPMI.load()",
+        "anchor": "ppmi-load",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-load",
+        "summary": "Load a model saved with ``save()``."
+      },
+      {
+        "name": "PPMI.most_similar()",
+        "anchor": "ppmi-most_similar",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-most_similar",
+        "summary": "Find the words whose vectors are most similar to a word or vector."
+      },
+      {
+        "name": "PPMI.save()",
+        "anchor": "ppmi-save",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-save",
+        "summary": "Save the model (vocabularies, counts and vectors) with pickle."
+      },
+      {
+        "name": "PPMI.similarity()",
+        "anchor": "ppmi-similarity",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-similarity",
+        "summary": "Cosine similarity between the vectors of two words."
+      },
+      {
+        "name": "PPMI.to_dataframe()",
+        "anchor": "ppmi-to_dataframe",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-to_dataframe",
+        "summary": "The (P)PMI matrix, or a slice of it, as a labelled DataFrame."
+      },
+      {
+        "name": "PPMI.top_contexts()",
+        "anchor": "ppmi-top_contexts",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-top_contexts",
+        "summary": "The context words most strongly associated with a word."
+      },
+      {
+        "name": "PPMI.train()",
+        "anchor": "ppmi-train",
+        "url": "/docs/word_embeddings/ppmi/#ppmi-train",
+        "summary": "Count co-occurrences and compute the PPMI vectors."
+      },
+      {
+        "name": "TemporalPPMI",
+        "anchor": "temporalppmi",
+        "url": "/docs/word_embeddings/temporalppmi/",
+        "summary": "PPMI vectors for every word in every time period, directly comparable."
+      },
+      {
+        "name": "TemporalPPMI.association_change()",
+        "anchor": "temporalppmi-association_change",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-association_change",
+        "summary": "Which contexts a word gained and lost: change in PPMI per context word."
+      },
+      {
+        "name": "TemporalPPMI.get_period_vocab_counts()",
+        "anchor": "temporalppmi-get_period_vocab_counts",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-get_period_vocab_counts",
+        "summary": "Word frequencies per period."
+      },
+      {
+        "name": "TemporalPPMI.get_time_labels()",
+        "anchor": "temporalppmi-get_time_labels",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-get_time_labels",
+        "summary": "Period labels in the order they were given."
+      },
+      {
+        "name": "TemporalPPMI.get_vector()",
+        "anchor": "temporalppmi-get_vector",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-get_vector",
+        "summary": "The vector of a word in one period."
+      },
+      {
+        "name": "TemporalPPMI.load()",
+        "anchor": "temporalppmi-load",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-load",
+        "summary": "Load a model saved with ``save()``."
+      },
+      {
+        "name": "TemporalPPMI.period()",
+        "anchor": "temporalppmi-period",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-period",
+        "summary": "The :class:`PPMI` model of one period (also ``model[label]``)."
+      },
+      {
+        "name": "TemporalPPMI.save()",
+        "anchor": "temporalppmi-save",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-save",
+        "summary": "Save the model with pickle (the corpora themselves are not stored)."
+      },
+      {
+        "name": "TemporalPPMI.similarity_change()",
+        "anchor": "temporalppmi-similarity_change",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-similarity_change",
+        "summary": "Which words a word moved towards and away from between periods."
+      },
+      {
+        "name": "TemporalPPMI.train()",
+        "anchor": "temporalppmi-train",
+        "url": "/docs/word_embeddings/temporalppmi/#temporalppmi-train",
+        "summary": "Count co-occurrences in every period and compute the PPMI vectors."
       },
       {
         "name": "project_2d()",
